@@ -31,7 +31,6 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <div class="wrap">
 <div class="top"><div class="logo">🔗 Earn<span>RW</span></div><div class="pill">RWF • MTN • AIRTEL • USDT</div></div>
 <p id="msg"></p>
-
 <div id="authBox">
 <div class="tabs"><button id="tabSignup" class="selected" onclick="showAuth('signup')">Create Account</button><button id="tabLogin" onclick="showAuth('login')">Login</button></div>
 <div id="signupBox" class="card"><h2>Create Account</h2>
@@ -46,7 +45,6 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <input id="loginPassword" type="password" placeholder="Password">
 <button onclick="login()">Login</button></div>
 </div>
-
 <div id="appBox" class="hidden">
 <section id="page-home" class="page">
 <p class="small">Hello, <b id="userName">User</b></p>
@@ -56,17 +54,13 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <div class="card"><h2>Today's Task</h2><p class="small">🔗 Saba Link • One task • Earn <span class="priceText">200</span> RWF</p><button class="dark" onclick="showPage('task')">Open Task</button></div>
 <div class="card"><h2>History</h2><div id="hist" class="small">No history yet</div></div>
 </section>
-
 <section id="page-task" class="page hidden"><h1>Saba Link</h1>
 <div class="gold"><h2>Only One Task • <span class="priceText">200</span> RWF</h2><p class="small">QUEUE: <b id="queueText">No active request</b></p><p class="small">Rejected many times = last in queue.</p><p id="taskStatus" class="small"></p><div id="taskAdminMsg"></div>
 <button id="mainTaskBtn" onclick="mainTask()">🔗 Request Link</button>
 <button id="cancelBtn" class="cancel hidden" onclick="cancelRequest()">✕ Cancel Request</button></div></section>
-
 <section id="page-referral" class="page hidden"><h1>Referral</h1>
 <div class="gold"><h2>Invite Friends • Earn <span id="refPct">20</span>%</h2><input id="refLink" readonly><button onclick="copyRef()">Copy</button></div>
-<div class="row"><div class="card"><h2 id="refCount">0</h2><p class="small">People you invited</p></div><div class="card"><h2><span id="refEarned">0</span> RWF</h2><p class="small">Money you earned</p></div></div>
-<div class="card"><h2>People you invited</h2><div id="refList" class="small">None yet</div></div></section>
-
+<div class="card"><h2><span id="refEarned">0</span> RWF</h2><p class="small">Money you earned from referrals. See History for each referral earning.</p></div></section>
 <section id="page-withdraw" class="page hidden"><h1>Withdraw</h1>
 <div class="card"><h2>Choose Method</h2>
 <div class="method"><button id="m-MTN" onclick="setMethod('MTN')">MTN</button><button id="m-Airtel" onclick="setMethod('Airtel')">Airtel</button><button id="m-USDT" onclick="setMethod('USDT BEP20')">USDT BEP20</button></div>
@@ -74,7 +68,6 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <input id="withdrawAmount" type="number" placeholder="Amount, minimum 200 RWF">
 <p class="small">Minimum 200 RWF • Fee <span id="feeTxt">20</span> RWF • 200 RWF = 0.15$</p>
 <button onclick="withdraw()">Request Withdrawal →</button><div id="myW" class="small"></div></div></section>
-
 <section id="page-admin" class="page hidden"><h1>Admin</h1>
 <div class="card"><h2>Link Requests</h2><div id="adminRequests" class="small">No link requests.</div></div>
 <div class="card"><h2>Saba Link Price</h2><input id="adminPrice" type="number" value="200">
@@ -83,11 +76,9 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <button onclick="savePrice()">Save Settings</button></div>
 <div class="card"><h2>Withdrawal Requests</h2><div id="adminWithdrawals" class="small">No withdrawals.</div></div>
 <div class="card"><h2>All Users</h2><div id="adminUsers" class="small"></div></div></section>
-
 <a class="whatsapp" href="https://wa.me/250735966886" target="_blank"><div class="waIcon">WA</div><div><b>WhatsApp Support</b> <span class="small">0735966886</span></div><div class="pill">Chat</div></a>
 <button class="dark" onclick="logout()">Logout</button>
 </div></div>
-
 <nav id="bottomNav" class="nav hidden">
 <button data-page="home" class="active" onclick="showPage('home')">⌂<br>Home</button>
 <button data-page="task" onclick="showPage('task')">🔗<br>Saba Link</button>
@@ -95,20 +86,20 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <button data-page="withdraw" onclick="showPage('withdraw')">💳<br>Withdraw</button>
 <button id="adminNav" data-page="admin" class="hidden" onclick="showPage('admin')">🛡️<br>Admin</button>
 </nav>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyDd4qBsrhWNn0GtVUFfa1mV98lEfV2o3vc",authDomain:"earnrw-4579a.firebaseapp.com",projectId:"earnrw-4579a",storageBucket:"earnrw-4579a.firebasestorage.app",messagingSenderId:"662691577313",appId:"1:662691577313:web:d0606eea56e154b481e6a0"});
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN_NUMBER="0735966886";
-let me=null,myData=null,myReq=null,settings={price:200,refPct:20,fee:20},method="MTN",timer=null;
+let me=null,myData=null,myReq=null,settings={price:200,refPct:20,fee:20},method="MTN",timer=null,adminLoaded=false,started=false;
 const el=id=>document.getElementById(id);
 const refParam=new URLSearchParams(location.search).get("ref");if(refParam)el("referralCode").value=refParam;
 function normalizePhone(v){v=String(v||"").replace(/[\s-]/g,"");if(v.startsWith("+250"))v="0"+v.slice(4);if(v.startsWith("250")&&v.length===12)v="0"+v.slice(3);return v}
 function isAdmin(){return myData&&normalizePhone(myData.loginId)===ADMIN_NUMBER}
 function emailOf(id){id=id.trim().toLowerCase();return id.includes("@")?id:normalizePhone(id)+"@earnrw.app"}
-function msg(t){el("msg").textContent=t;el("taskStatus").textContent=t}
+function loginIdFromEmail(e){return e.endsWith("@earnrw.app")?e.replace("@earnrw.app",""):e}
+function msg(t){el("msg").textContent=t;el("taskStatus").textContent=t;alert(t)}
 function validUser(type,v){return type==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v):/^07[2389][0-9]{7}$/.test(normalizePhone(v))}
 function showAuth(w){el("signupBox").classList.toggle("hidden",w!=="signup");el("loginBox").classList.toggle("hidden",w!=="login");el("tabSignup").classList.toggle("selected",w==="signup");el("tabLogin").classList.toggle("selected",w==="login")}
 function showPage(n){if(n==="admin"&&!isAdmin())return msg("Admin only.");document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));el("page-"+n).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===n));window.scrollTo(0,0)}
@@ -116,20 +107,98 @@ async function signup(){let name=el("signupName").value.trim(),type=el("signupTy
  if(name.length<2)return msg("Enter your name.");if(type==="phone")v=normalizePhone(v);
  if(!validUser(type,v))return msg(type==="email"?"Enter a real email":"Enter a real Rwanda phone, example 0781234567");
  if(el("signupPassword").value.length<6)return msg("Password minimum 6 characters.");
+ let ref=el("referralCode").value.trim();if(ref.length<20)ref="";
  try{const c=await auth.createUserWithEmailAndPassword(emailOf(v),el("signupPassword").value);
- await db.collection("users").doc(c.user.uid).set({name,loginId:v,balance:0,totalEarned:0,rejections:0,refEarned:0,referredBy:el("referralCode").value.trim(),adminMessage:"",history:[Date.now()+"|Account created"],createdAt:Date.now()});
- msg("Account created. Welcome "+name)}catch(e){msg(e.message)}}
+ await db.collection("users").doc(c.user.uid).set({name,loginId:v,balance:0,totalEarned:0,rejections:0,refEarned:0,referredBy:ref,adminMessage:"",history:[Date.now()+"|Account created"],createdAt:Date.now()});
+ msg("Account created. Welcome "+name)}catch(e){msg(e.code==="auth/email-already-in-use"?"Account already exists. Press Login tab.":e.message)}}
 async function login(){let v=el("loginValue").value.trim(),type=v.includes("@")?"email":"phone";if(type==="phone")v=normalizePhone(v);
  if(!validUser(type,v))return msg("Enter a real email or Rwanda phone number.");
+ if(el("loginPassword").value.length<6)return msg("Password minimum 6 characters.");
  try{await auth.signInWithEmailAndPassword(emailOf(v),el("loginPassword").value);msg("Logged in.")}catch(e){msg("Wrong phone/email or password")}}
 function logout(){auth.signOut();msg("Logged out.")}
-async function addHist(uid,text){const r=db.collection("users").doc(uid),d=(await r.get()).data();if(!d)return;let h=d.history||[];h.unshift(Date.now()+"|"+text);await r.update({history:h.slice(0,100)})}
-auth.onAuthStateChanged(u=>{me=u;el("authBox").classList.toggle("hidden",!!u);el("appBox").classList.toggle("hidden",!u);el("bottomNav").classList.toggle("hidden",!u);if(!u)return;
+async function addHist(uid,text){try{const r=db.collection("users").doc(uid),d=(await r.get()).data();if(!d)return;let h=d.history||[];h.unshift(Date.now()+"|"+text);await r.update({history:h.slice(0,100)})}catch(e){}}
+auth.onAuthStateChanged(async u=>{me=u;el("authBox").classList.toggle("hidden",!!u);el("appBox").classList.toggle("hidden",!u);el("bottomNav").classList.toggle("hidden",!u);
+ if(!u){started=false;adminLoaded=false;myData=null;return}
+ if(started)return;started=true;
+ try{const ref=db.collection("users").doc(u.uid),snap=await ref.get();
+ if(!snap.exists){let id=loginIdFromEmail(u.email);await ref.set({name:id,loginId:id,balance:0,totalEarned:0,rejections:0,refEarned:0,referredBy:"",adminMessage:"",history:[Date.now()+"|Account created"],createdAt:Date.now()})}}catch(e){msg(e.message)}
  db.collection("settings").doc("app").onSnapshot(s=>{if(s.exists)settings=s.data();
   document.querySelectorAll(".priceText").forEach(e=>e.textContent=settings.price);
   el("refPct").textContent=settings.refPct;el("feeTxt").textContent=settings.fee;
   el("adminPrice").value=settings.price;el("adminRef").value=settings.refPct;el("adminFee").value=settings.fee});
  db.collection("users").doc(u.uid).onSnapshot(s=>{if(!s.exists)return;myData=s.data();renderUser();
-  el("adminNav").classList.toggle("hidden",!isAdmin());if(isAdmin())loadAdmin()});
+  el("adminNav").classList.toggle("hidden",!isAdmin());if(isAdmin()&&!adminLoaded){adminLoaded=true;loadAdmin()}},e=>msg(e.message));
  db.collection("requests").doc(u.uid).onSnapshot(s=>{myReq=s.exists?s.data():null;renderTask()});
- db.collection("withdrawals").where("uid","==",u
+ db.collection("withdrawals").where("uid","==",u.uid).onSnapshot(s=>{
+  el("myW").innerHTML=s.docs.map(d=>{let w=d.data();return `<div class="item">${w.amount} RWF via ${w.method} - <b>${w.status}</b></div>`}).join("")});
+});
+function renderUser(){el("userName").textContent=myData.name||myData.loginId;el("balance").textContent=myData.balance||0;
+ el("totalEarned").textContent=myData.totalEarned||0;el("refEarned").textContent=myData.refEarned||0;
+ el("refLink").value="https://earnrw.mwizaberton123.workers.dev/?ref="+me.uid;
+ let h=myData.adminMessage?`<div class="adminMsg"><b>Admin message:</b><br>${myData.adminMessage}</div>`:"";
+ el("homeAdminMsg").innerHTML=h;el("taskAdminMsg").innerHTML=h;
+ el("hist").innerHTML=(myData.history||[]).map(x=>{let[a,b]=x.split("|");return `<div class="item">${b}<br>${new Date(+a).toLocaleString()}</div>`}).join("")||"No history yet"}
+function renderTask(){clearInterval(timer);let btn=el("mainTaskBtn");
+ el("cancelBtn").classList.toggle("hidden",!(myReq&&myReq.status==="waiting"));
+ if(!myReq){el("queueText").textContent="No active request";btn.textContent="🔗 Request Link"}
+ else if(myReq.status==="waiting"){el("queueText").textContent="Waiting in queue";btn.textContent="⏳ Waiting for Link..."}
+ else if(myReq.status==="verify"){el("queueText").textContent="Verify sent";btn.textContent="⏳ Waiting for Admin..."}
+ else if(myReq.opened){el("queueText").textContent="Link opened";btn.textContent="✅ Verify"}
+ else{el("queueText").textContent="Link sent to you";let upd=()=>{let left=Math.max(0,Math.ceil((myReq.deadline-Date.now())/1000));
+  btn.textContent=left>0?"🔗 Open Link • 00:"+String(left).padStart(2,"0"):"⏰ Time Ended - Request Again";if(left<=0)clearInterval(timer)};upd();timer=setInterval(upd,1000)}}
+async function mainTask(){try{
+ if(!myData)return msg("Wait, loading your account...");
+ if(!myReq){await db.collection("users").doc(me.uid).update({adminMessage:""});
+  await db.collection("requests").doc(me.uid).set({uid:me.uid,name:myData.name,loginId:myData.loginId,status:"waiting",link:"",deadline:0,opened:false,rejections:myData.rejections||0,createdAt:Date.now()});
+  addHist(me.uid,"Requested Saba link - Pending");msg("Request sent. Waiting for link.");return}
+ if(myReq.status==="waiting")return msg("Waiting for link. Admin has not sent yet.");
+ if(myReq.status==="sent"&&!myReq.opened){
+  if(Date.now()>myReq.deadline){await db.collection("requests").doc(me.uid).delete();return msg("Time ended. Request link again.")}
+  window.open(myReq.link,"_blank");await db.collection("requests").doc(me.uid).update({opened:true});msg("Link opened. Now press Verify.");return}
+ if(myReq.status==="sent"&&myReq.opened){await db.collection("requests").doc(me.uid).update({status:"verify"});addHist(me.uid,"Clicked Verify - Pending");msg("Verify sent. Waiting for admin.");return}
+ if(myReq.status==="verify")msg("Waiting for admin approval or rejection.");
+}catch(e){msg(e.message)}}
+async function cancelRequest(){try{if(myReq&&myReq.status==="waiting"){await db.collection("requests").doc(me.uid).delete();msg("Request cancelled.")}}catch(e){msg(e.message)}}
+function setMethod(m){method=m;["MTN","Airtel","USDT"].forEach(k=>el("m-"+k).classList.remove("selected"));el(m==="USDT BEP20"?"m-USDT":"m-"+m).classList.add("selected")}
+async function withdraw(){try{let to=el("withdrawTo").value.trim(),amount=Number(el("withdrawAmount").value);
+ if(!to)return msg("Enter phone number or USDT BEP20 address.");if(amount<200)return msg("Minimum withdrawal is 200 RWF.");
+ if(amount>myData.balance)return msg("Not enough balance.");
+ await db.collection("users").doc(me.uid).update({balance:myData.balance-amount});
+ await db.collection("withdrawals").add({uid:me.uid,name:myData.name,loginId:myData.loginId,method,to,amount,fee:method==="USDT BEP20"?0:settings.fee,status:"Pending",createdAt:Date.now()});
+ addHist(me.uid,`Withdrawal requested ${amount} RWF via ${method} - Pending`);msg("Withdrawal requested. Admin will send the money.")}catch(e){msg(e.message)}}
+function copyRef(){el("refLink").select();navigator.clipboard.writeText(el("refLink").value);msg("Referral link copied.")}
+function loadAdmin(){
+ db.collection("requests").onSnapshot(s=>{let list=s.docs.map(d=>d.data()).sort((a,b)=>(a.rejections||0)-(b.rejections||0)||a.createdAt-b.createdAt);
+  el("adminRequests").innerHTML=list.map(r=>`<div class="item"><p>Name: ${r.name||""}<br>User: ${r.loginId}<br>Status: ${r.status}<br>Rejected: ${r.rejections||0}x</p>
+  <button onclick="adminSendLink('${r.uid}')">Send Link</button>
+  <div class="row"><button onclick="adminApprove('${r.uid}')">Approve</button><button class="dark" onclick="adminReject('${r.uid}')">Reject + Message</button></div></div>`).join("")||"No link requests."});
+ db.collection("withdrawals").orderBy("createdAt","desc").onSnapshot(s=>{
+  el("adminWithdrawals").innerHTML=s.docs.map(d=>{let w=d.data();return `<div class="item"><p>${w.name||""} ${w.loginId}<br>${w.amount} RWF via ${w.method} to ${w.to}<br>Fee: ${w.fee} RWF, receive ${w.amount-w.fee} | ${w.status}</p>
+  ${w.status==="Pending"?`<div class="row"><button onclick="adminPay('${d.id}')">Send Money / Mark Paid</button><button class="dark" onclick="adminRejectW('${d.id}')">Reject+Refund</button></div>`:""}</div>`}).join("")||"No withdrawals."});
+ db.collection("users").onSnapshot(s=>{el("adminUsers").innerHTML=s.docs.map(d=>{let u=d.data();return `<div class="item">${u.name} ${u.loginId} | ${u.balance} RWF | Rej ${u.rejections||0} | Ref ${u.refEarned||0} RWF</div>`}).join("")});
+}
+async function adminSendLink(uid){try{let link=prompt("Paste link for this user only:");if(!link)return;
+ if(!link.startsWith("http"))link="https://"+link;
+ await db.collection("requests").doc(uid).update({link,status:"sent",opened:false,deadline:Date.now()+30000});
+ addHist(uid,"Link received - Pending");msg("Link sent. Counting started for user.")}catch(e){msg(e.message)}}
+async function adminApprove(uid){try{const r=db.collection("users").doc(uid),d=(await r.get()).data(),amt=Number(settings.price);
+ await r.update({balance:(d.balance||0)+amt,totalEarned:(d.totalEarned||0)+amt,adminMessage:"Approved. You earned "+amt+" RWF."});
+ await addHist(uid,`Approved +${amt} RWF`);
+ if(d.referredBy&&d.referredBy!==uid){const rr=db.collection("users").doc(d.referredBy),rd=(await rr.get()).data();
+  if(rd){let bonus=Math.round(amt*settings.refPct/100);await rr.update({balance:(rd.balance||0)+bonus,refEarned:(rd.refEarned||0)+bonus});addHist(d.referredBy,`Referral earning +${bonus} RWF from ${d.loginId}`)}}
+ await db.collection("requests").doc(uid).delete();msg("Approved.")}catch(e){msg(e.message)}}
+async function adminReject(uid){try{let reason=prompt("Write message to this user. Why did you reject?","Link not completed, try again");if(reason===null)return;
+ const r=db.collection("users").doc(uid),d=(await r.get()).data();
+ await r.update({rejections:(d.rejections||0)+1,adminMessage:reason||"Rejected, try again"});
+ await addHist(uid,"Rejected - 0 RWF");await db.collection("requests").doc(uid).delete();msg("Rejected: "+reason)}catch(e){msg(e.message)}}
+async function adminPay(id){try{let w=(await db.collection("withdrawals").doc(id).get()).data();
+ await db.collection("withdrawals").doc(id).update({status:"Paid"});addHist(w.uid,`Withdrawal paid ${w.amount} RWF`);msg("Marked Paid")}catch(e){msg(e.message)}}
+async function adminRejectW(id){try{let w=(await db.collection("withdrawals").doc(id).get()).data();
+ const r=db.collection("users").doc(w.uid),d=(await r.get()).data();
+ await r.update({balance:(d.balance||0)+w.amount});await db.collection("withdrawals").doc(id).update({status:"Rejected"});
+ addHist(w.uid,`Withdrawal rejected, refunded ${w.amount} RWF`);msg("Rejected and refunded")}catch(e){msg(e.message)}}
+async function savePrice(){try{let p=Number(el("adminPrice").value);if(p<=0)return msg("Enter a correct price.");
+ await db.collection("settings").doc("app").set({price:p,refPct:Number(el("adminRef").value)||20,fee:Number(el("adminFee").value)||0});
+ msg("Settings saved: "+p+" RWF")}catch(e){msg(e.message)}}
+setMethod("MTN");
+</script></body></html>
