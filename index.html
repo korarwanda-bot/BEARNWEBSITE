@@ -6,260 +6,150 @@
 <title>EarnRW</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0b0b0b;color:#ffffff}
-header{padding:18px;background:#111111;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333333}
-.logo{font-size:28px;font-weight:900}
-.logo span{color:#f5c542}
-button{background:#f5c542;color:#000000;border:none;padding:13px 16px;border-radius:12px;font-weight:bold;cursor:pointer;width:100%;margin-top:12px}
-button.dark{background:#262626;color:#ffffff;border:1px solid #444444}
-.wrap{max-width:520px;margin:auto;padding:18px 18px 90px}
-.card{background:#171717;border:1px solid #333333;border-radius:18px;padding:20px;margin-top:18px}
-input,select{width:100%;padding:14px;margin-top:10px;border-radius:12px;background:#111111;color:#ffffff;border:1px solid #444444}
-.balance{font-size:42px;font-weight:900;color:#f5c542}
-.small{color:#bbbbbb;font-size:14px;line-height:1.5}
-.hidden{display:none}
-#msg{color:#f5c542;min-height:22px}
-.whatsapp{position:fixed;right:16px;bottom:16px;background:#25D366;color:#000000;padding:13px 16px;border-radius:30px;font-weight:bold;text-decoration:none}
-a{color:#f5c542}
+body{margin:0;background:#050505;color:#fff;padding-bottom:92px}
+.wrap{max-width:480px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 16px}
+.logo{font-size:24px;font-weight:900}.logo span{color:#f5c542}
+.pill{border:1px solid #8a6a1f;color:#f5c542;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:bold}
+.gold{background:linear-gradient(135deg,#3a2a05,#171106 55%,#6b4e0b);border:1px solid #c99a2e;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 10px 30px rgba(245,197,66,.15)}
+.card{background:#121212;border:1px solid #2c2c2c;border-radius:22px;padding:20px;margin:14px 0}
+.balance{font-size:52px;font-weight:900;line-height:1}.balance small{font-size:20px;color:#f5c542}
+.small{color:#c9c9c9;font-size:14px;line-height:1.5}
+button{background:linear-gradient(135deg,#ffe08a,#f5c542,#c99a2e);color:#000;border:none;padding:15px;border-radius:16px;font-weight:900;width:100%;margin-top:12px;font-size:16px}
+button.dark{background:#1d1d1d;color:#fff;border:1px solid #444}
+.row{display:flex;gap:12px}.row>*{flex:1}
+input,select{width:100%;padding:15px;margin-top:10px;border-radius:14px;background:#0d0d0d;color:#fff;border:1px solid #444;font-size:16px}
+.hidden{display:none!important}
+#msg{color:#f5c542;min-height:22px;font-weight:bold}
+.whatsapp{display:flex;justify-content:space-between;align-items:center;background:#101010;border:1px solid #2c2c2c;border-radius:20px;padding:16px;margin:14px 0;color:#fff;text-decoration:none}
+.waIcon{background:#25D366;color:#000;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#0b0b0b;border-top:1px solid #333;display:flex;justify-content:space-around;padding:10px 4px 14px;z-index:10}
+.nav button{background:none;color:#aaa;width:auto;margin:0;padding:6px;font-size:12px}
+.nav button.active{color:#f5c542}
+.method{display:flex;gap:12px}.method button{background:#171717;color:#fff;border:1px solid #444}
+.method button.selected{border-color:#f5c542;color:#f5c542}
+a{color:#f5c542;font-weight:bold}
+h1{font-size:28px;margin:8px 0}h2{margin:4px 0 10px}
+.timer{font-size:34px;font-weight:900;color:#f5c542}
+.adminMsg{background:#2a1d05;border:1px solid #c99a2e;border-radius:16px;padding:14px;margin-top:12px;color:#ffe08a}
 </style>
 </head>
 <body>
-
-<header>
-<div class="logo">Earn<span>RW</span></div>
-<button id="logoutBtn" class="hidden" style="width:auto;margin:0" onclick="logout()">Logout</button>
-</header>
-
 <div class="wrap">
-<h1>Earn money online</h1>
-<p class="small">Complete the Saba Link task, earn <span class="priceText">200</span> RWF.</p>
+<div class="top"><div class="logo">🔗 Earn<span>RW</span></div><div class="pill">RWF • MTN • AIRTEL • USDT</div></div>
 <p id="msg"></p>
 
 <div id="authBox">
-  <div class="card">
-    <h2>Create Account</h2>
-    <select id="signupType">
-      <option value="phone">Phone number</option>
-      <option value="email">Email</option>
-    </select>
-    <input id="signupValue" placeholder="Enter phone number or email">
-    <input id="signupPassword" type="password" placeholder="Create password">
-    <input id="referralCode" placeholder="Referral code (optional)">
-    <button onclick="signup()">Create Account</button>
-  </div>
-
-  <div class="card">
-    <h2>Login</h2>
-    <input id="loginValue" placeholder="Phone number or email">
-    <input id="loginPassword" type="password" placeholder="Password">
-    <button onclick="login()">Login</button>
-  </div>
+<div class="gold"><div class="small">Your Balance</div><div class="balance">200 <small>RWF</small></div><p class="small">= 0.15 USDT</p></div>
+<div class="card"><h2>Create Account</h2>
+<select id="signupType"><option value="phone">Phone number</option><option value="email">Email</option></select>
+<input id="signupValue" placeholder="Enter phone number or email">
+<input id="signupPassword" type="password" placeholder="Create password">
+<input id="referralCode" placeholder="Referral code (optional)">
+<button onclick="signup()">Create Account</button></div>
+<div class="card"><h2>Login</h2>
+<input id="loginValue" placeholder="Phone number or email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">Login</button></div>
 </div>
 
 <div id="appBox" class="hidden">
-  <div class="card">
-    <div class="small">Your balance</div>
-    <div class="balance"><span id="balance">0</span> RWF</div>
-    <p class="small">Total earned: <span id="totalEarned">0</span> RWF</p>
-    <p class="small">Rejections: <span id="rejections">0</span></p>
-  </div>
 
-  <div class="card">
-    <h2>Saba Link</h2>
-    <p class="small">Only one task. Reward: <b><span class="priceText">200</span> RWF</b></p>
-    <p id="taskStatus" class="small">No active request.</p>
-    <div id="linkBox"></div>
-    <button onclick="requestLink()">Request Link</button>
-    <button class="dark" onclick="verifyTask()">Verify</button>
-  </div>
+<section id="page-home" class="page">
+<div class="gold"><div class="small">Your Balance</div><div class="balance"><span id="balance">0</span> <small>RWF</small></div><p class="small">Total earned: <span id="totalEarned">0</span> RWF</p></div>
+<div id="homeAdminMsg"></div>
+<div class="row"><button onclick="showPage('task')">🔗 Saba Link</button><button class="dark" onclick="showPage('withdraw')">Withdraw</button></div>
+<div class="card"><div class="row"><h2>Today's Task</h2><div class="pill">1 TASK</div></div><p class="small">🔗 Saba Link<br>One task • Earn <span class="priceText">200</span> RWF</p><button class="dark" onclick="showPage('task')">Open Task</button></div>
+<div class="row"><div class="card">🛡️<p class="small">No Deposit</p></div><div class="card">📅<p class="small">No Daily Check-in</p></div></div>
+</section>
 
-  <div class="card">
-    <h2>Invite Friends</h2>
-    <p class="small">Earn 20% from people you invite.</p>
-    <input id="refLink" readonly>
-    <button class="dark" onclick="copyRef()">Copy Referral Link</button>
-    <p class="small">No invited users yet.</p>
-    <p class="small">Referral money earned: <span id="refEarned">0</span> RWF</p>
-  </div>
+<section id="page-task" class="page hidden">
+<h1>Saba Link</h1>
+<div class="gold"><div class="row"><div><h2>Only One Task</h2><p class="small">Complete it to earn your reward</p></div><div><div class="small">Reward</div><div class="timer"><span class="priceText">200</span> RWF</div></div></div></div>
+<div class="card"><p class="small">QUEUE POSITION</p><h2 id="queueText">No active request</h2><p class="small">Users who are rejected many times go last in queue.</p><p id="taskStatus" class="small"></p><div id="taskAdminMsg"></div><div id="linkBox"></div>
+<button onclick="requestLink()">🔗 Request Link</button>
+<button class="dark" onclick="verifyTask()">Verify</button></div>
+<div class="card"><p class="small">Click link before</p><div class="timer" id="timerText">30 seconds</div></div>
+</section>
 
-  <div class="card">
-    <h2>Withdraw</h2>
-    <select id="withdrawMethod">
-      <option>MTN</option>
-      <option>Airtel</option>
-      <option>USDT BEP20</option>
-    </select>
-    <input id="withdrawTo" placeholder="Phone number or USDT BEP20 address">
-    <input id="withdrawAmount" type="number" placeholder="Amount in RWF, minimum 200">
-    <p class="small">MTN/Airtel fee: 20 RWF. Crypto: 200 RWF = 0.15$.</p>
-    <button onclick="withdraw()">Request Withdrawal</button>
-  </div>
+<section id="page-referral" class="page hidden">
+<h1>Referral</h1>
+<div class="gold"><h2>Invite Friends</h2><p class="small">Share your link and earn together</p><div class="timer">Earn 20%</div>
+<input id="refLink" readonly><button onclick="copyRef()">Copy</button></div>
+<div class="row"><div class="card"><h2>0</h2><p class="small">People you invited</p></div><div class="card"><h2><span id="refEarned">0</span> RWF</h2><p class="small">Money you earned<br>+20% per friend</p></div></div>
+<div class="card"><h2>Your Invites</h2><p class="small">No invited users yet.</p></div>
+</section>
 
-  <div class="card">
-    <h2>History</h2>
-    <div id="history" class="small">No history yet.</div>
-  </div>
+<section id="page-withdraw" class="page hidden">
+<h1>Withdraw</h1>
+<div class="card"><h2>Choose Method</h2>
+<div class="method"><button id="m-MTN" class="selected" onclick="setMethod('MTN')">MTN</button><button id="m-Airtel" onclick="setMethod('Airtel')">Airtel</button><button id="m-USDT" onclick="setMethod('USDT BEP20')">USDT BEP20</button></div>
+<input id="withdrawTo" placeholder="Phone number or USDT BEP20 address">
+<input id="withdrawAmount" type="number" placeholder="Enter Amount, minimum 200 RWF">
+<p class="small">Minimum 200 RWF • Service fee 20 RWF • Crypto: 200 RWF = 0.15$</p>
+<button onclick="withdraw()">Request Withdrawal →</button></div>
+<div class="card"><h2>History</h2><div id="history" class="small">No history yet.</div></div>
+</section>
 
-  <div class="card">
-    <h2>Admin</h2>
-    <label class="small">Saba Link price (RWF)</label>
-    <input id="adminPrice" type="number" value="200">
-    <button class="dark" onclick="savePrice()">Save Price</button>
-    <h3>Link Requests</h3>
-    <div id="adminRequests" class="small">No link requests.</div>
-    <h3>Withdrawals</h3>
-    <div id="adminWithdrawals" class="small">No withdrawals.</div>
-  </div>
+<section id="page-admin" class="page hidden">
+<h1>Admin</h1><p class="small">Control Panel • LIVE</p>
+<div class="card"><h2>Link Requests</h2><div id="adminRequests" class="small">No link requests.</div></div>
+<div class="card"><h2>Send Link</h2><p class="small">Admin sends link to one user only, not to everyone.</p>
+<label class="small">Saba Link price (RWF)</label><input id="adminPrice" type="number" value="200">
+<button onclick="savePrice()">Save Price</button></div>
+<div class="card"><h2>Withdrawal Requests</h2><div id="adminWithdrawals" class="small">No withdrawals.</div></div>
+</section>
+
+<a class="whatsapp" href="https://wa.me/250735966886" target="_blank"><div class="waIcon">WA</div><div><b>WhatsApp Support</b><br><span class="small">0735966886</span></div><div class="pill">Chat</div></a>
+<button class="dark" onclick="logout()">Logout</button>
 </div>
 </div>
 
-<a class="whatsapp" href="https://wa.me/250735966886" target="_blank">WhatsApp Support</a>
+<nav id="bottomNav" class="nav hidden">
+<button data-page="home" class="active" onclick="showPage('home')">⌂<br>Home</button>
+<button data-page="task" onclick="showPage('task')">🔗<br>Saba Link</button>
+<button data-page="referral" onclick="showPage('referral')">👥<br>Referral</button>
+<button data-page="withdraw" onclick="showPage('withdraw')">💳<br>Withdraw</button>
+<button data-page="admin" onclick="showPage('admin')">🛡️<br>Admin</button>
+</nav>
 
 <script>
-let state = JSON.parse(localStorage.getItem("earnRWState") || "null") || {
-  user:null,balance:0,totalEarned:0,rejections:0,price:200,
-  request:null,history:[],withdrawals:[],refEarned:0
-};
-let timer = null;
-
-function save(){localStorage.setItem("earnRWState",JSON.stringify(state));render();}
-function msg(text){document.getElementById("msg").textContent=text;}
-function addHistory(text){state.history.unshift(new Date().toLocaleString()+" - "+text);}
-
-function signup(){
-  const value=document.getElementById("signupValue").value.trim();
-  const pass=document.getElementById("signupPassword").value.trim();
-  if(!value||!pass)return msg("Enter phone/email and password.");
-  state.user=value;addHistory("Account created");save();msg("Account created.");
-}
-function login(){
-  const value=document.getElementById("loginValue").value.trim();
-  const pass=document.getElementById("loginPassword").value.trim();
-  if(!value||!pass)return msg("Enter phone/email and password.");
-  state.user=value;addHistory("Logged in");save();msg("Logged in.");
-}
-function logout(){state.user=null;save();msg("Logged out.");}
-
-function requestLink(){
-  if(state.request)return msg("You already have an active request.");
-  state.request={user:state.user,status:"waiting",link:"",deadline:0,rejections:state.rejections};
-  addHistory("Requested Saba link");save();
-  msg("Request sent. Admin will send link to you only, not to everyone.");
-}
-function adminSendLink(){
-  const link=prompt("Paste link for this user only:");
-  if(!link)return;
-  state.request.link=link;
-  state.request.status="sent";
-  state.request.deadline=Date.now()+30000;
-  addHistory("Admin sent link");save();
-}
-function verifyTask(){
-  if(!state.request||state.request.status!=="sent")return msg("No link to verify yet.");
-  state.request.status="verify";
-  addHistory("Clicked Verify");save();
-  msg("Admin notified that you completed the task.");
-}
-function adminApprove(){
-  if(!state.request)return;
-  state.balance+=Number(state.price);
-  state.totalEarned+=Number(state.price);
-  addHistory("Approved: +"+state.price+" RWF");
-  state.request=null;save();msg("Approved.");
-}
-function adminReject(){
-  if(!state.request)return;
-  state.rejections+=1;
-  addHistory("Rejected. Total rejections: "+state.rejections);
-  state.request=null;save();msg("Rejected.");
-}
-function withdraw(){
-  const method=document.getElementById("withdrawMethod").value;
-  const to=document.getElementById("withdrawTo").value.trim();
-  const amount=Number(document.getElementById("withdrawAmount").value);
-  if(!to)return msg("Enter phone number or USDT BEP20 address.");
-  if(amount<200)return msg("Minimum withdrawal is 200 RWF.");
-  if(amount>state.balance)return msg("Not enough balance.");
-  state.balance-=amount;
-  const fee=method==="USDT BEP20"?0:20;
-  state.withdrawals.unshift({method:method,to:to,amount:amount,fee:fee,status:"Pending"});
-  addHistory("Withdrawal requested: "+amount+" RWF via "+method);
-  save();msg("Withdrawal requested. Admin will send the money.");
-}
-function adminPay(index){
-  state.withdrawals[index].status="Paid";
-  addHistory("Withdrawal paid");save();
-}
-function savePrice(){
-  const price=Number(document.getElementById("adminPrice").value);
-  if(price<=0)return msg("Enter a correct price.");
-  state.price=price;
-  addHistory("Admin changed Saba Link price to "+price+" RWF");
-  save();msg("Price saved.");
-}
-function copyRef(){
-  const input=document.getElementById("refLink");
-  input.select();
-  navigator.clipboard.writeText(input.value);
-  msg("Referral link copied.");
-}
-
+let state=JSON.parse(localStorage.getItem("earnRWState")||"null")||{user:null,balance:0,totalEarned:0,rejections:0,price:200,request:null,history:[],withdrawals:[],refEarned:0,method:"MTN",adminMessage:""};
+let timer=null;
+function save(){localStorage.setItem("earnRWState",JSON.stringify(state));render()}
+function msg(t){document.getElementById("msg").textContent=t}
+function addHistory(t){state.history.unshift(new Date().toLocaleString()+" - "+t)}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));document.getElementById("page-"+name).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));window.scrollTo(0,0)}
+function signup(){const v=signupValue.value.trim();if(!v||!signupPassword.value)return msg("Enter phone/email and password.");state.user=v;addHistory("Account created");save();msg("Account created.")}
+function login(){const v=loginValue.value.trim();if(!v||!loginPassword.value)return msg("Enter phone/email and password.");state.user=v;addHistory("Logged in");save();msg("Logged in.")}
+function logout(){state.user=null;save();msg("Logged out.")}
+function requestLink(){if(state.request)return msg("You already have an active request.");state.adminMessage="";state.request={user:state.user,status:"waiting",link:"",deadline:0,rejections:state.rejections};addHistory("Requested Saba link");save();msg("Request sent.")}
+function adminSendLink(){const link=prompt("Paste link for this user only:");if(!link)return;state.request.link=link;state.request.status="sent";state.request.deadline=Date.now()+30000;addHistory("Admin sent link");save()}
+function verifyTask(){if(!state.request||state.request.status!=="sent")return msg("No link to verify yet.");state.request.status="verify";addHistory("Clicked Verify");save();msg("Admin notified.")}
+function adminApprove(){if(!state.request)return;state.balance+=Number(state.price);state.totalEarned+=Number(state.price);state.adminMessage="Approved. You earned "+state.price+" RWF.";addHistory("Approved: +"+state.price+" RWF");state.request=null;save();msg(state.adminMessage)}
+function adminReject(){if(!state.request)return;const reason=prompt("Write message to this user. Why did you reject?","Link not completed, try again");if(reason===null)return;state.rejections++;state.adminMessage=reason||"Rejected, try again";addHistory("Rejected: "+state.adminMessage);state.request=null;save();msg("Rejected: "+state.adminMessage)}
+function setMethod(m){state.method=m;save()}
+function withdraw(){const to=withdrawTo.value.trim(),amount=Number(withdrawAmount.value);if(!to)return msg("Enter phone number or USDT BEP20 address.");if(amount<200)return msg("Minimum withdrawal is 200 RWF.");if(amount>state.balance)return msg("Not enough balance.");state.balance-=amount;state.withdrawals.unshift({method:state.method,to:to,amount:amount,fee:state.method==="USDT BEP20"?0:20,status:"Pending"});addHistory("Withdrawal requested: "+amount+" RWF via "+state.method);save();msg("Withdrawal requested. Admin will send the money.")}
+function adminPay(i){state.withdrawals[i].status="Paid";addHistory("Withdrawal paid");save()}
+function savePrice(){const p=Number(adminPrice.value);if(p<=0)return msg("Enter a correct price.");state.price=p;addHistory("Admin changed price to "+p+" RWF");save()}
+function copyRef(){refLink.select();navigator.clipboard.writeText(refLink.value);msg("Referral link copied.")}
 function render(){
-  document.querySelectorAll(".priceText").forEach(function(el){el.textContent=state.price;});
-  document.getElementById("authBox").classList.toggle("hidden",!!state.user);
-  document.getElementById("appBox").classList.toggle("hidden",!state.user);
-  document.getElementById("logoutBtn").classList.toggle("hidden",!state.user);
-
-  document.getElementById("balance").textContent=state.balance;
-  document.getElementById("totalEarned").textContent=state.totalEarned;
-  document.getElementById("rejections").textContent=state.rejections;
-  document.getElementById("refEarned").textContent=state.refEarned;
-  document.getElementById("adminPrice").value=state.price;
-  document.getElementById("history").innerHTML=
-    state.history.length?state.history.map(function(x){return "<p>"+x+"</p>";}).join(""):"No history yet.";
-
-  if(state.user){
-    document.getElementById("refLink").value=
-      location.href.split("?")[0]+"?ref="+encodeURIComponent(state.user);
-  }
-
-  const status=document.getElementById("taskStatus");
-  const linkBox=document.getElementById("linkBox");
-  linkBox.innerHTML="";
-  clearInterval(timer);
-
-  if(!state.request){
-    status.textContent="No active request.";
-  }else if(state.request.status==="waiting"){
-    status.textContent="Waiting in queue. Users rejected many times go last.";
-  }else if(state.request.status==="verify"){
-    status.textContent="Verify sent. Waiting for admin approval or rejection.";
-  }else if(state.request.status==="sent"){
-    const update=function(){
-      const left=Math.max(0,Math.ceil((state.request.deadline-Date.now())/1000));
-      status.textContent="Click the link before time ends: "+left+" seconds";
-      if(left<=0)clearInterval(timer);
-    };
-    update();timer=setInterval(update,1000);
-    linkBox.innerHTML='<p><a href="'+state.request.link+'" target="_blank">Open Link</a></p>';
-  }
-
-  document.getElementById("adminRequests").innerHTML=state.request?
-    "<p>User: "+state.request.user+"<br>Status: "+state.request.status+
-    "<br>Rejections: "+state.request.rejections+"</p>"+
-    '<button onclick="adminSendLink()">Send Link to This User</button>'+
-    '<button onclick="adminApprove()">Approve</button>'+
-    '<button class="dark" onclick="adminReject()">Reject</button>'
-    :"No link requests.";
-
-  document.getElementById("adminWithdrawals").innerHTML=
-    state.withdrawals.length?
-    state.withdrawals.map(function(w,index){
-      return "<p>"+w.amount+" RWF via "+w.method+" to "+w.to+
-      "<br>Fee: "+w.fee+" RWF | Status: "+w.status+"</p>"+
-      (w.status==="Pending"?'<button onclick="adminPay('+index+')">Mark Paid</button>':"");
-    }).join("")
-    :"No withdrawals.";
+document.querySelectorAll(".priceText").forEach(e=>e.textContent=state.price);
+authBox.classList.toggle("hidden",!!state.user);appBox.classList.toggle("hidden",!state.user);bottomNav.classList.toggle("hidden",!state.user);
+balance.textContent=state.balance;totalEarned.textContent=state.totalEarned;refEarned.textContent=state.refEarned;adminPrice.value=state.price;
+history.innerHTML=state.history.length?state.history.map(x=>"<p>"+x+"</p>").join(""):"No history yet.";
+const messageHtml=state.adminMessage?'<div class="adminMsg"><b>Admin message:</b><br>'+state.adminMessage+'</div>':"";
+homeAdminMsg.innerHTML=messageHtml;taskAdminMsg.innerHTML=messageHtml;
+if(state.user)refLink.value="https://bearnrw.netlify.app/?ref="+encodeURIComponent(state.user);
+["MTN","Airtel","USDT"].forEach(k=>document.getElementById("m-"+k).classList.remove("selected"));
+document.getElementById(state.method==="USDT BEP20"?"m-USDT":"m-"+state.method).classList.add("selected");
+clearInterval(timer);linkBox.innerHTML="";
+if(!state.request){queueText.textContent="No active request";taskStatus.textContent="";timerText.textContent="30 seconds"}
+else if(state.request.status==="waiting"){queueText.textContent="Waiting in queue";taskStatus.textContent="Admin will send link to you only."}
+else if(state.request.status==="verify"){queueText.textContent="Verify sent";taskStatus.textContent="Waiting for admin approval or rejection."}
+else{queueText.textContent="Link sent to you";linkBox.innerHTML='<p><a href="'+state.request.link+'" target="_blank">Open Link</a></p>';const upd=()=>{const left=Math.max(0,Math.ceil((state.request.deadline-Date.now())/1000));timerText.textContent="00:"+String(left).padStart(2,"0");taskStatus.textContent="Click the link before time ends.";if(left<=0)clearInterval(timer)};upd();timer=setInterval(upd,1000)}
+adminRequests.innerHTML=state.request?"<p>User: "+state.request.user+"<br>Status: "+state.request.status+"<br>Rejected: "+state.request.rejections+"x</p><button onclick='adminSendLink()'>Send Link</button><div class='row'><button onclick='adminApprove()'>Approve</button><button class='dark' onclick='adminReject()'>Reject + Message</button></div>":"No link requests.";
+adminWithdrawals.innerHTML=state.withdrawals.length?state.withdrawals.map((w,i)=>"<p>"+w.amount+" RWF via "+w.method+" to "+w.to+"<br>Fee: "+w.fee+" RWF | "+w.status+"</p>"+(w.status==="Pending"?"<button onclick='adminPay("+i+")'>Send Money / Mark Paid</button>":"")).join(""):"No withdrawals.";
 }
 render();
 </script>
