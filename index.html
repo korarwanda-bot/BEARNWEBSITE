@@ -1,71 +1,102 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BEARN</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<style>body{font-family:Arial;background:#111;color:#fff;padding:15px}.box{background:#1e1e1e;padding:20px;border-radius:15px;max-width:500px;margin:auto}input,button,select,textarea{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #444;font-size:16px;box-sizing:border-box;background:#222;color:#fff}button{background:#0a8a3a;border:none;font-weight:bold}button:disabled{background:#555}.red{background:#d32f2f}.grey{background:#444}.orange{background:#f59e0b;color:#000}.big{font-size:24px;text-align:center;font-weight:bold}.ins{background:#2a2a00;border:1px solid #f59e0b;padding:12px;border-radius:10px;text-align:center;white-space:pre-line}.card{border:1px solid #444;padding:12px;margin:10px 0;border-radius:10px}.reply{background:#003a1a;padding:8px;border-radius:8px}</style></head><body>
-<div class="box" id="auth"><h1 class="big">BEARN</h1><p style="text-align:center" id="sub">Loading...</p>
-<input id="phone" placeholder="MTN/Airtel e.g. 0781234567"><input id="pass" type="password" placeholder="Password"><input id="ref" placeholder="Referral code (optional)">
-<button onclick="register()">REGISTER</button><button class="grey" onclick="login()">LOGIN</button></div>
-<div class="box" id="user" style="display:none"><h3 id="uPhone"></h3><p>Balance: <b id="bal"></b> <span id="trust"></span></p><p><small id="rate"></small></p>
-<div class="ins" id="ins"></div><p id="status" class="big" style="font-size:20px"></p><p id="timer" class="big" style="color:#f59e0b"></p>
-<button id="req" onclick="requestTask()">REQUEST LINK</button><button id="task" class="orange" style="display:none" onclick="clickTask()">OPEN LINK NOW</button>
-<h3>Withdraw</h3><select id="wm" onchange="toggleW()"><option>MTN</option><option>Airtel</option><option>Crypto</option></select>
-<input id="wName" placeholder="FULL NAME (exact)"><input id="wNum" placeholder="MoMo number"><input id="wWal" placeholder="USDT BEP20 wallet 0x..." style="display:none">
-<button onclick="withdraw()">SEND WITHDRAW</button><div id="myW"></div><button class="grey" onclick="location.reload()">LOGOUT</button></div>
-<div class="box" id="admin" style="display:none"><h2>BEARN ADMIN</h2>
-<div class="card"><b>EDIT TASK LIVE</b><textarea id="sIns" rows="3"></textarea>
-Reward $<input id="sRew" type="number" step="0.01">Click sec<input id="sClick" type="number">Decide sec<input id="sDec" type="number">RWF per $0.10<input id="sRwf" type="number">
-<button class="orange" onclick="saveSet()">SAVE SETTINGS</button></div>
-<button onclick="sortMode='t';renderAdmin()">Trusted First</button><button class="grey" onclick="sortMode='q';renderAdmin()">Queue Order</button>
-<div id="list"></div><h3>Withdraws</h3><div id="wds"></div></div>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#050505;color:#fff;padding-bottom:80px}
+.wrap{max-width:480px;margin:auto;padding:18px}.logo{font-size:42px;font-weight:900;color:#f5b301;text-align:center}
+.sub{text-align:center;color:#aaa}.card{background:#151515;border:1px solid #333;border-radius:18px;padding:18px;margin:14px 0}
+input,select{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #444;background:#0d0d0d;color:#fff}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#f5b301;font-weight:900;margin:7px 0}
+.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.dark{background:#262626;color:#fff}
+.big{font-size:36px;font-weight:900;color:#22c55e}.gold{color:#f5b301}.muted{color:#aaa;font-size:14px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;border-top:1px solid #333}
+.nav button{background:none;color:#fff;font-size:12px}.hide{display:none}.row{display:flex;justify-content:space-between;align-items:center}
+.badge{background:#f5b301;color:#000;padding:5px 10px;border-radius:20px;font-weight:bold}
+</style></head><body><div class="wrap">
+<div class="logo">BEARN</div><p class="sub">Earn RWF • No Investment • Referral 20%</p>
+
+<div id="auth" class="card"><h2 id="authTitle">Login</h2>
+<input id="name" class="hide" placeholder="Full name"><input id="phone" placeholder="Phone number">
+<input id="pass" type="password" placeholder="Password"><input id="ref" class="hide" placeholder="Referral phone (optional)">
+<button onclick="auth()">Continue</button><button class="dark" onclick="toggleAuth()">Create free account / Login</button>
+<p class="muted">Admin test: phone 0000, password admin123</p></div>
+
+<div id="app" class="hide">
+<section id="home"><div class="card"><p class="muted">Hello <b id="uname"></b></p><p class="muted">Balance</p><div class="big" id="bal">0 RWF</div>
+<button onclick="checkin()">Daily Check-in +50 RWF</button></div>
+<div class="card"><h3>Announcement</h3><p id="ann"></p></div>
+<div class="card"><h3>How it works</h3><p>1. Do task<br>2. Submit proof<br>3. Admin approves<br>4. Get paid + referrer gets 20%</p></div></section>
+
+<section id="tasks" class="hide"><h2>Tasks</h2><div id="taskList"></div><h3>My submissions</h3><div id="mySubs"></div></section>
+
+<section id="referral" class="hide"><div class="card"><h2>Referral 20%</h2><p>Share your link:</p>
+<input id="reflink" readonly><button onclick="copyRef()">Copy Link</button><p id="refStats"></p></div></section>
+
+<section id="wallet" class="hide"><div class="card"><h2>Wallet</h2><div class="big" id="bal2"></div>
+<input id="wphone" placeholder="MTN MoMo number"><input id="wamount" type="number" placeholder="Amount RWF">
+<button class="green" onclick="withdraw()">Withdraw</button></div><div id="history"></div></section>
+
+<section id="profile" class="hide"><div class="card"><h2>Profile</h2><p id="prof"></p>
+<button class="dark" onclick="location.href='https://wa.me/250780000000'">WhatsApp Support</button>
+<button class="red" onclick="logout()">Logout</button></div></section>
+
+<section id="admin" class="hide"><h2 class="gold">ADMIN</h2><div class="card" id="stats"></div>
+<div class="card"><h3>Add / Edit Task</h3><input id="tTitle" placeholder="Task title">
+<select id="tPlatform"><option>TikTok</option><option>Instagram</option><option>YouTube</option><option>WhatsApp</option><option>Other</option></select>
+<input id="tLink" placeholder="Task link https://..."><input id="tReward" type="number" value="200" placeholder="Reward RWF">
+<button onclick="addTask()">Publish Task</button></div>
+<div class="card"><h3>Announcement</h3><input id="annInput"><button onclick="saveAnn()">Save</button></div>
+<h3>All Tasks</h3><div id="adminTasks"></div><h3>Proofs to approve</h3><div id="adminSubs"></div>
+<h3>Withdrawals</h3><div id="adminWith"></div><h3>Users</h3><div id="adminUsers"></div></section>
+</div></div>
+
+<nav id="nav" class="nav hide"><button onclick="show('home')">Home</button><button onclick="show('tasks')">Tasks</button>
+<button onclick="show('referral')">Referral</button><button onclick="show('wallet')">Wallet</button><button onclick="show('profile')">Profile</button>
+<button id="adminBtn" class="hide" onclick="show('admin')">Admin</button></nav>
+
 <script>
-firebase.initializeApp({apiKey:"AIzaSyCRHmttidvUnGxlnDHIyI3XcWdj5NMagtw",authDomain:"bearn-23718.firebaseapp.com",databaseURL:"https://bearn-23718-default-rtdb.firebaseio.com",projectId:"bearn-23718",appId:"1:263417634815:web:ed04f187526f20465811ca"});
-const R=firebase.database().ref('BEARN_DATA_V1'),$=i=>document.getElementById(i);
-let DEF={users:{},queue:[],withdraws:[],settings:{instruction:"Open link, FOLLOW it, do not unfollow.\nWait for admin decision.",reward:.1,clickSec:20,decideSec:30,rwfPer010:100}};
-let db=JSON.parse(JSON.stringify(DEF)),me=null,adm=false,sortMode='q',loaded=false;
-function save(){if(loaded)R.set(db)}
-R.on('value',s=>{let v=s.val();if(!v){loaded=true;save()}else{db={...DEF,...v,users:v.users||{},queue:v.queue||[],withdraws:v.withdraws||[],settings:{...DEF.settings,...v.settings}};loaded=true}
-$('sub').innerText='Earn $'+db.settings.reward.toFixed(2)+' per task';if(me)renderUser();if(adm)renderAdmin()});
-let rr=new URLSearchParams(location.search).get('ref');if(rr)$('ref').value=rr;
-setInterval(()=>{timers();if(me)renderUser();if(adm)renderAdmin()},1000);
-function register(){let p=$('phone').value.trim();if(!loaded)return alert('Wait loading');
-if(!/^07[2389]\d{7}$/.test(p))return alert('Valid 078/079/072/073 number');
-if($('pass').value.length<4)return alert('Password min 4');if(db.users[p])return alert('Already registered');
-db.users[p]={phone:p,pass:$('pass').value,balance:0,approved:0,rejected:0,ref:$('ref').value.trim(),link:'',status:'idle',msg:'',sentAt:0,clickedAt:0,banned:false};save();login()}
-function login(){let p=$('phone').value.trim();
-if(p=='admin'&&$('pass').value=='CHANGE_ME_123'){adm=true;$('auth').style.display='none';$('admin').style.display='block';let s=db.settings;$('sIns').value=s.instruction;$('sRew').value=s.reward;$('sClick').value=s.clickSec;$('sDec').value=s.decideSec;$('sRwf').value=s.rwfPer010;renderAdmin();return}
-let u=db.users[p];if(!u||u.pass!=$('pass').value)return alert('Wrong number/password');if(u.banned)return alert('Banned');
-me=p;$('auth').style.display='none';$('user').style.display='block';$('wNum').value=me;renderUser()}
-function saveSet(){db.settings={instruction:$('sIns').value,reward:parseFloat($('sRew').value)||.1,clickSec:+$('sClick').value||20,decideSec:+$('sDec').value||30,rwfPer010:+$('sRwf').value||100};save();alert('Saved live')}
-function toggleW(){let c=$('wm').value=='Crypto';$('wNum').style.display=c?'none':'block';$('wWal').style.display=c?'block':'none'}
-function timers(){if(!loaded)return;let ch=false,s=db.settings;Object.values(db.users).forEach(u=>{
-if(u.status=='sent'&&Date.now()-u.sentAt>s.clickSec*1e3){u.status='idle';u.msg='Too late '+s.clickSec+'s. $0';db.queue=db.queue.filter(x=>x!=u.phone);ch=true}
-if(u.status=='clicked'&&Date.now()-u.clickedAt>s.decideSec*1e3){u.status='idle';u.msg='No decision '+s.decideSec+'s. $0';db.queue=db.queue.filter(x=>x!=u.phone);ch=true}});if(ch)save()}
-function renderUser(){let u=db.users[me],s=db.settings;if(!u)return;$('uPhone').innerText=me;$('bal').innerText='$'+u.balance.toFixed(2);
-$('trust').innerText=u.approved>=5&&!u.rejected?'Trusted':'';$('rate').innerText='$0.10='+s.rwfPer010+' RWF | USDT BEP20';$('ins').innerText=s.instruction;
-let t='';if(u.status=='waiting')$('status').innerText='Queue #'+(db.queue.indexOf(me)+1);
-else if(u.status=='sent'){$('status').innerText='LINK RECEIVED! DO NOW';t=Math.max(0,Math.ceil(s.clickSec-(Date.now()-u.sentAt)/1e3))+'s to click'}
-else if(u.status=='clicked'){$('status').innerText='Waiting decision...';t=Math.max(0,Math.ceil(s.decideSec-(Date.now()-u.clickedAt)/1e3))+'s'}
-else $('status').innerText=u.msg||'No task yet';$('timer').innerText=t;$('req').disabled=u.status!='idle';$('task').style.display=u.status=='sent'?'block':'none';
-$('myW').innerHTML=db.withdraws.filter(w=>w.phone==me).map(w=>`<div class="card">${w.method} $${w.amount.toFixed(2)} ${w.method=='Crypto'?'USDT BEP20':w.rwf+' RWF'} ${w.status}<br>${w.name}<br>${w.method=='Crypto'?w.wallet:w.number}${w.reply?'<div class="reply">Admin: '+w.reply+'</div>':''}</div>`).join('')}
-function requestTask(){let u=db.users[me];u.status='waiting';u.msg='';if(!db.queue.includes(me))db.queue.push(me);save()}
-function clickTask(){let u=db.users[me];window.open(u.link,'_blank');u.status='clicked';u.clickedAt=Date.now();save()}
-function withdraw(){let u=db.users[me],m=$('wm').value,n=$('wName').value.trim(),s=db.settings;
-if(u.balance<s.reward)return alert('Need $'+s.reward);if(n.length<3)return alert('FULL NAME');
-let w={phone:me,method:m,name:n,amount:u.balance,rwf:Math.floor(u.balance/.1)*s.rwfPer010,status:'Pending',reply:'',number:'',wallet:''};
-if(m=='Crypto'){w.wallet=$('wWal').value.trim();if(!/^0x[a-fA-F0-9]{40}$/.test(w.wallet))return alert('Wrong BEP20 wallet')}
-else{w.number=$('wNum').value.trim();if(!/^07[2389]\d{7}$/.test(w.number))return alert('Valid MoMo')}
-db.withdraws.push(w);u.balance=0;u.msg='Withdraw sent';save()}
-function renderAdmin(){if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;let s=db.settings,q=[...db.queue];
-if(sortMode=='t')q.sort((a,b)=>(db.users[b].approved-db.users[b].rejected*2)-(db.users[a].approved-db.users[a].rejected*2));
-$('list').innerHTML=q.length?'':'No requests';
-q.forEach((p,i)=>{let u=db.users[p];if(!u)return;let t=u.status=='sent'?Math.max(0,Math.ceil(s.clickSec-(Date.now()-u.sentAt)/1e3))+'s click':u.status=='clicked'?Math.max(0,Math.ceil(s.decideSec-(Date.now()-u.clickedAt)/1e3))+'s DECIDE':'';
-$('list').innerHTML+=`<div class="card"><b>#${i+1} ${p}</b> ${u.status} ${t}<br>Ok:${u.approved} Rej:${u.rejected} $${u.balance.toFixed(2)}<input id="link-${p}" placeholder="Paste link"><button onclick="sendLink('${p}')">SEND (${s.clickSec}s)</button><button onclick="approve('${p}')">APPROVE +$${s.reward.toFixed(2)}</button><button class="red" onclick="rej('${p}')">REJECT $0</button><button class="red" onclick="ban('${p}')">${u.banned?'UNBAN':'BAN'}</button></div>`});
-$('wds').innerHTML=db.withdraws.map((w,i)=>`<div class="card">${w.method} ${w.phone} $${w.amount.toFixed(2)} ${w.method=='Crypto'?'USDT BEP20':w.rwf+' RWF'} ${w.status}<br><b>${w.name}</b> ${w.method=='Crypto'?w.wallet:w.number}${w.reply?'<div class="reply">'+w.reply+'</div>':''}<input id="rep-${i}" placeholder="Reply user"><button class="grey" onclick="replyW(${i})">REPLY</button>${w.status=='Pending'?`<button onclick="paid(${i})">PAID</button><button class="red" onclick="rejW(${i})">REFUND</button>`:''}</div>`).join('')||'None'}
-function replyW(i){db.withdraws[i].reply=$('rep-'+i).value;save()}
-function sendLink(p){let l=$('link-'+p).value.trim();if(!l.startsWith('http'))return alert('Valid link');let u=db.users[p];u.link=l;u.status='sent';u.sentAt=Date.now();save()}
-function approve(p){let u=db.users[p],s=db.settings;if(u.status!='clicked')return alert('Not clicked');u.balance+=s.reward;u.approved++;if(u.ref&&db.users[u.ref])db.users[u.ref].balance+=+(s.reward*.1).toFixed(2);u.msg='Approved +$'+s.reward.toFixed(2);u.status='idle';db.queue=db.queue.filter(x=>x!=p);save()}
-function rej(p){let u=db.users[p];u.rejected++;u.msg='Rejected $0';u.status='idle';db.queue=db.queue.filter(x=>x!=p);save()}
-function ban(p){db.users[p].banned=!db.users[p].banned;save()}
-function paid(i){db.withdraws[i].status='Paid';db.withdraws[i].reply=db.withdraws[i].reply||'Paid check account';save()}
-function rejW(i){let u=db.users[db.withdraws[i].phone];if(u)u.balance+=db.withdraws[i].amount;db.withdraws[i].status='Refunded';save()}
+let db=JSON.parse(localStorage.bearn||'null')||{users:[{name:'Admin',phone:'0000',pass:'admin123',bal:0,ref:'',admin:true,earned:0}],
+tasks:[{id:1,title:'Follow BEARN on TikTok',platform:'TikTok',link:'https://tiktok.com',reward:200}],
+subs:[],withs:[],ann:'Welcome to BEARN. New tasks every day.'};
+let me=null,isReg=false;const $=id=>document.getElementById(id);
+const save=()=>localStorage.bearn=JSON.stringify(db);
+const refParam=new URLSearchParams(location.search).get('ref');if(refParam){isReg=true;$('ref').value=refParam;toggleAuth(true)}
+function toggleAuth(keep){if(!keep)isReg=!isReg;$('name').classList.toggle('hide',!isReg);$('ref').classList.toggle('hide',!isReg);$('authTitle').innerText=isReg?'Register Free':'Login'}
+function auth(){let p=$('phone').value.trim(),pw=$('pass').value;
+if(isReg){if(db.users.find(u=>u.phone==p))return alert('Phone already registered');
+me={name:$('name').value||'User',phone:p,pass:pw,bal:0,ref:$('ref').value.trim(),earned:0};db.users.push(me)}
+else{me=db.users.find(u=>u.phone==p&&u.pass==pw);if(!me)return alert('Wrong phone/password')}
+save();$('auth').classList.add('hide');$('app').classList.remove('hide');$('nav').classList.remove('hide');
+if(me.admin)$('adminBtn').classList.remove('hide');render()}
+function show(id){['home','tasks','referral','wallet','profile','admin'].forEach(x=>$(x).classList.toggle('hide',x!=id));render()}
+function render(){me=db.users.find(u=>u.phone==me.phone);$('uname').innerText=me.name;
+$('bal').innerText=me.bal+' RWF';$('bal2').innerText=me.bal+' RWF';$('ann').innerText=db.ann;
+$('reflink').value=location.origin+location.pathname+'?ref='+me.phone;
+let refs=db.users.filter(u=>u.ref==me.phone);$('refStats').innerText='Referrals: '+refs.length;
+$('prof').innerHTML=me.name+'<br>'+me.phone+'<br>Total earned: '+me.earned+' RWF';
+$('taskList').innerHTML=db.tasks.map(t=>`<div class="card"><div class="row"><b>${t.platform}</b><span class="badge">+${t.reward} RWF</span></div>
+<h3>${t.title}</h3><button onclick="window.open('${t.link}')">Start Task</button>
+<input id="proof${t.id}" placeholder="Proof: username / screenshot link"><button class="green" onclick="submitTask(${t.id})">Submit Proof</button></div>`).join('')||'No tasks';
+$('mySubs').innerHTML=db.subs.filter(s=>s.phone==me.phone).map(s=>`<div class="card">${s.title} - ${s.reward} RWF - <b>${s.status}</b></div>`).join('');
+$('history').innerHTML=db.withs.filter(w=>w.phone==me.phone).map(w=>`<div class="card">Withdraw ${w.amount} RWF to ${w.to} - ${w.status}</div>`).join('');
+if(me.admin){$('stats').innerHTML=`Users: ${db.users.length}<br>Tasks: ${db.tasks.length}<br>Pending proofs: ${db.subs.filter(s=>s.status=='Pending').length}`;
+$('adminTasks').innerHTML=db.tasks.map(t=>`<div class="card">${t.title} - ${t.reward} RWF <button class="red" onclick="delTask(${t.id})">Delete</button></div>`).join('');
+$('adminSubs').innerHTML=db.subs.filter(s=>s.status=='Pending').map((s,i)=>`<div class="card">${s.phone}: ${s.title}<br>Proof: ${s.proof}<br>${s.reward} RWF
+<button class="green" onclick="approveSub(${db.subs.indexOf(s)})">Approve</button><button class="red" onclick="rejectSub(${db.subs.indexOf(s)})">Reject</button></div>`).join('')||'None';
+$('adminWith').innerHTML=db.withs.filter(w=>w.status=='Pending').map(w=>`<div class="card">${w.phone} withdraw ${w.amount} to ${w.to}
+<button class="green" onclick="payWith(${db.withs.indexOf(w)})">Mark Paid</button></div>`).join('')||'None';
+$('adminUsers').innerHTML=db.users.map(u=>`<div class="card">${u.name} ${u.phone} - ${u.bal} RWF</div>`).join('')}}
+function checkin(){let today=new Date().toDateString();if(me.lastCheck==today)return alert('Already checked today');
+me.lastCheck=today;me.bal+=50;me.earned+=50;save();render();alert('+50 RWF')}
+function submitTask(id){let t=db.tasks.find(x=>x.id==id),proof=$('proof'+id).value;if(!proof)return alert('Write proof first');
+db.subs.push({phone:me.phone,title:t.title,reward:t.reward,proof,status:'Pending'});save();render();alert('Submitted, wait admin')}
+function addTask(){db.tasks.unshift({id:Date.now(),title:$('tTitle').value,platform:$('tPlatform').value,link:$('tLink').value,reward:+$('tReward').value||200});save();render();alert('Task published')}
+function delTask(id){db.tasks=db.tasks.filter(t=>t.id!=id);save();render()}
+function approveSub(i){let s=db.subs[i];s.status='Approved';let u=db.users.find(x=>x.phone==s.phone);u.bal+=s.reward;u.earned+=s.reward;
+let r=db.users.find(x=>x.phone==u.ref);if(r){let bonus=Math.round(s.reward*0.2);r.bal+=bonus;r.earned+=bonus}save();render()}
+function rejectSub(i){db.subs[i].status='Rejected';save();render()}
+function withdraw(){let a=+$('wamount').value;if(a>me.bal||a<=0)return alert('Not enough balance');
+me.bal-=a;db.withs.push({phone:me.phone,to:$('wphone').value,amount:a,status:'Pending'});save();render();alert('Withdraw requested')}
+function payWith(i){db.withs[i].status='Paid';save();render()}
+function saveAnn(){db.ann=$('annInput').value;save();render()}
+function copyRef(){$('reflink').select();navigator.clipboard.writeText($('reflink').value);alert('Copied')}
+function logout(){location.reload()}
 </script></body></html>
