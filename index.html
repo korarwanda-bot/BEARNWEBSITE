@@ -136,7 +136,7 @@ auth.onAuthStateChanged(async u=>{me=u;el("authBox").classList.toggle("hidden",!
 function renderUser(){el("userName").textContent=myData.name||myData.loginId;el("balance").textContent=myData.balance||0;
  el("totalEarned").textContent=myData.totalEarned||0;el("refEarned").textContent=myData.refEarned||0;
  el("refLink").value="https://earnrw.1b1.workers.dev/?ref="+myData.loginId;
- if(!refLoaded){refLoaded=true;db.collection("users").where("referredBy","in",[myData.loginId,me.uid]).onSnapshot(s=>{el("refCount").textContent=s.size},e=>{el("refCount").textContent="0"})}
+ if(!refLoaded){refLoaded=true;db.collection("users").where("referredBy","in",[myData.loginId,me.uid]).onSnapshot(s=>{el("refCount").textContent=s.size},e=>{})}
  let h=myData.adminMessage?`<div class="adminMsg"><b>Admin message:</b><br>${myData.adminMessage}</div>`:"";
  el("homeAdminMsg").innerHTML=h;el("taskAdminMsg").innerHTML=h;
  el("hist").innerHTML=(myData.history||[]).map(x=>{let[a,b]=x.split("|");return `<div class="item">${b}<br>${new Date(+a).toLocaleString()}</div>`}).join("")||"No history yet"}
@@ -177,7 +177,7 @@ function loadAdmin(){
  db.collection("withdrawals").orderBy("createdAt","desc").onSnapshot(s=>{
   el("adminWithdrawals").innerHTML=s.docs.map(d=>{let w=d.data();return `<div class="item"><p>${w.name||""} ${w.loginId}<br>${w.amount} RWF via ${w.method} to ${w.to}<br>Fee: ${w.fee} RWF, receive ${w.amount-w.fee} | ${w.status}</p>
   ${w.status==="Pending"?`<div class="row"><button onclick="adminPay('${d.id}')">Send Money / Mark Paid</button><button class="dark" onclick="adminRejectW('${d.id}')">Reject+Refund</button></div>`:""}</div>`}).join("")||"No withdrawals."});
-  db.collection("users").onSnapshot(s=>{el("refCount").textContent=s.docs.filter(d=>{let u=d.data();return u.referredBy===myData.loginId||u.referredBy===me.uid}).length;el("adminUsers").innerHTML=s.docs.map(d=>{let u=d.data();return `<div class="item">${u.name} ${u.loginId} | ${u.balance} RWF | Rej ${u.rejections||0} | Ref ${u.refEarned||0} RWF | By ${u.referredBy||"-"}</div>`}).join("")});
+ db.collection("users").onSnapshot(s=>{el("refCount").textContent=s.docs.filter(d=>{let u=d.data();return u.referredBy===myData.loginId||u.referredBy===me.uid}).length;el("adminUsers").innerHTML=s.docs.map(d=>{let u=d.data();return `<div class="item">${u.name||"-"} ${u.loginId} | ${u.balance||0} RWF | Rej ${u.rejections||0} | Ref ${u.refEarned||0} RWF | By ${u.referredBy||"-"}</div>`}).join("")});
 }
 async function adminSendLink(uid){try{let link=prompt("Paste link for this user only:");if(!link)return;
  if(!link.startsWith("http"))link="https://"+link;
