@@ -134,7 +134,7 @@ auth.onAuthStateChanged(async u=>{me=u;el("authBox").classList.toggle("hidden",!
 });
 function renderUser(){el("userName").textContent=myData.name||myData.loginId;el("balance").textContent=myData.balance||0;
  el("totalEarned").textContent=myData.totalEarned||0;el("refEarned").textContent=myData.refEarned||0;
- el("refLink").value="https://earnrw.mwizaberton123.workers.dev/?ref="+me.uid;
+ el("refLink").value="https://earnrw.1b1.workers.dev/?ref="+myData.loginId;
  let h=myData.adminMessage?`<div class="adminMsg"><b>Admin message:</b><br>${myData.adminMessage}</div>`:"";
  el("homeAdminMsg").innerHTML=h;el("taskAdminMsg").innerHTML=h;
  el("hist").innerHTML=(myData.history||[]).map(x=>{let[a,b]=x.split("|");return `<div class="item">${b}<br>${new Date(+a).toLocaleString()}</div>`}).join("")||"No history yet"}
