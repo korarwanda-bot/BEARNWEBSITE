@@ -69,8 +69,8 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <input id="withdrawAmount" type="number" placeholder="Amount, minimum 200 RWF">
 <p class="small">Minimum 200 RWF • Fee <span id="feeTxt">20</span> RWF • 200 RWF = 0.15$</p>
 <button onclick="withdraw()">Request Withdrawal →</button><div id="myW" class="small"></div></div></section>
-<section id="page-admin" class="page hidden"><h1>Admin V1003</h1>
-<button onclick="enableAlerts()">📳 Test Vibration Alert V1003</button>
+<section id="page-admin" class="page hidden"><h1>Admin V1005</h1>
+<button onclick="enableAlerts()">🔔 Enable Alert Sound + Vibration</button>
 <div class="card"><h2>Link Requests</h2><div id="adminRequests" class="small">No link requests.</div></div>
 <div class="card"><h2>Saba Link Price</h2><input id="adminPrice" type="number" value="200">
 <p class="small">Referral %</p><input id="adminRef" type="number" value="20">
@@ -94,7 +94,7 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <script>
 firebase.initializeApp({apiKey:"AIzaSyDd4qBsrhWNn0GtVUFfa1mV98lEfV2o3vc",authDomain:"earnrw-4579a.firebaseapp.com",projectId:"earnrw-4579a",storageBucket:"earnrw-4579a.firebasestorage.app",messagingSenderId:"662691577313",appId:"1:662691577313:web:d0606eea56e154b481e6a0"});
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN_NUMBER="0735966886";
-let me=null,myData=null,myReq=null,settings={price:200,refPct:20,fee:20},method="MTN",timer=null,adminLoaded=false,started=false,prevReq={},firstReq=true;
+let me=null,myData=null,myReq=null,settings={price:200,refPct:20,fee:20},method="MTN",timer=null,adminLoaded=false,started=false,prevReq={},firstReq=true,prevW={},firstW=true,audioCtx=null;
 const el=id=>document.getElementById(id);
 const refParam=new URLSearchParams(location.search).get("ref");if(refParam)el("referralCode").value=refParam;
 function normalizePhone(v){v=String(v||"").replace(/[\s-]/g,"");if(v.startsWith("+250"))v="0"+v.slice(4);if(v.startsWith("250")&&v.length===12)v="0"+v.slice(3);return v}
@@ -105,15 +105,16 @@ function msg(t){el("msg").textContent=t;el("taskStatus").textContent=t;alert(t)}
 function validUser(type,v){return type==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v):/^07[2389][0-9]{7}$/.test(normalizePhone(v))}
 function showAuth(w){el("signupBox").classList.toggle("hidden",w!=="signup");el("loginBox").classList.toggle("hidden",w!=="login");el("tabSignup").classList.toggle("selected",w==="signup");el("tabLogin").classList.toggle("selected",w==="login")}
 function showPage(n){if(n==="admin"&&!isAdmin())return msg("Admin only.");document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));el("page-"+n).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===n));window.scrollTo(0,0)}
-async function notifyAdmin(text){let target="https://ntfy.sh/earnrw-bton-7f3k9x2m8q/publish?message="+encodeURIComponent(text);
- let urls=["https://api.allorigins.win/raw?url="+encodeURIComponent(target),
- "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(target),
- "https://corsproxy.io/?url="+encodeURIComponent(target)];
- let out=[];
- for(let u of urls){try{let r=await fetch(u);out.push(r.status)}catch(e){out.push("ERR")}}
- return out.join(",")}
-async function enableAlerts(){let s=await notifyAdmin("EarnRW Test V1003 "+Date.now());alert("PROXY STATUS "+s+"\nCheck ntfy now")}
-function adminAlert(t){el("msg").textContent=t;if(navigator.vibrate)navigator.vibrate([500,150,500,150,800])}
+function beep(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+ for(let i=0;i<3;i++){let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);
+ o.frequency.value=880;g.gain.value=0.25;o.start(audioCtx.currentTime+i*0.35);o.stop(audioCtx.currentTime+i*0.35+0.25)}}catch(e){}}
+function enableAlerts(){beep();if(navigator.vibrate)navigator.vibrate([300,100,300]);
+ if(window.Notification&&Notification.permission==="default")Notification.requestPermission();
+ msg("Alert ON. Keep this website open, you will hear beep + vibration on new request.")}
+function adminAlert(t){el("msg").textContent=t;document.title="🔔 "+t;beep();
+ if(navigator.vibrate)navigator.vibrate([600,150,600,150,900]);
+ if(window.Notification&&Notification.permission==="granted")new Notification("EarnRW Alert",{body:t});
+ setTimeout(()=>alert(t),100)}
 async function signup(){let name=el("signupName").value.trim(),type=el("signupType").value,v=el("signupValue").value.trim();
  if(name.length<2)return msg("Enter your name.");if(type==="phone")v=normalizePhone(v);
  if(!validUser(type,v))return msg(type==="email"?"Enter a real email":"Enter a real Rwanda phone, example 0781234567");
@@ -160,16 +161,14 @@ function renderTask(){clearInterval(timer);let btn=el("mainTaskBtn");
   btn.textContent=left>0?"🔗 Open Link • 00:"+String(left).padStart(2,"0"):"⏰ Time Ended - Request Again";if(left<=0)clearInterval(timer)};upd();timer=setInterval(upd,1000)}}
 async function mainTask(){try{
  if(!myData)return msg("Wait, loading your account...");
- if(!myReq){notifyAdmin("Link Request: "+(myData.name||"")+" "+myData.loginId);
-  await db.collection("users").doc(me.uid).update({adminMessage:""});
+ if(!myReq){await db.collection("users").doc(me.uid).update({adminMessage:""});
   await db.collection("requests").doc(me.uid).set({uid:me.uid,name:myData.name||myData.loginId,loginId:myData.loginId,status:"waiting",link:"",deadline:0,opened:false,rejections:myData.rejections||0,createdAt:Date.now()});
   addHist(me.uid,"Requested Saba link - Pending");msg("Request sent. Waiting for link.");return}
  if(myReq.status==="waiting")return msg("Waiting for link. Admin has not sent yet.");
  if(myReq.status==="sent"&&!myReq.opened){
   if(Date.now()>myReq.deadline){await db.collection("requests").doc(me.uid).delete();return msg("Time ended. Request link again.")}
   window.open(myReq.link,"_blank");await db.collection("requests").doc(me.uid).update({opened:true});msg("Link opened. Now press Verify.");return}
- if(myReq.status==="sent"&&myReq.opened){notifyAdmin("Verify: "+(myData.name||"")+" "+myData.loginId);
-  await db.collection("requests").doc(me.uid).update({status:"verify"});
+ if(myReq.status==="sent"&&myReq.opened){await db.collection("requests").doc(me.uid).update({status:"verify"});
   addHist(me.uid,"Clicked Verify - Pending");msg("Verify sent. Waiting for admin.");return}
  if(myReq.status==="verify")msg("Waiting for admin approval or rejection.");
 }catch(e){msg(e.message)}}
@@ -178,7 +177,6 @@ function setMethod(m){method=m;["MTN","Airtel","USDT"].forEach(k=>el("m-"+k).cla
 async function withdraw(){try{let to=el("withdrawTo").value.trim(),amount=Number(el("withdrawAmount").value);
  if(!to)return msg("Enter phone number or USDT BEP20 address.");if(amount<200)return msg("Minimum withdrawal is 200 RWF.");
  if(amount>myData.balance)return msg("Not enough balance.");
- notifyAdmin("Withdrawal: "+(myData.name||"")+" "+myData.loginId+" "+amount+" RWF via "+method+" to "+to);
  await db.collection("users").doc(me.uid).update({balance:myData.balance-amount});
  await db.collection("withdrawals").add({uid:me.uid,name:myData.name||myData.loginId,loginId:myData.loginId,method,to,amount,fee:method==="USDT BEP20"?0:settings.fee,status:"Pending",createdAt:Date.now()});
  addHist(me.uid,`Withdrawal requested ${amount} RWF via ${method} - Pending`);msg("Withdrawal requested. Admin will send the money.")}catch(e){msg(e.message)}}
@@ -192,6 +190,8 @@ function loadAdmin(){
   <button onclick="adminSendLink('${r.uid}')">Send Link</button>
   <div class="row"><button onclick="adminApprove('${r.uid}')">Approve</button><button class="dark" onclick="adminReject('${r.uid}')">Reject + Message</button></div></div>`).join("")||"No link requests."});
  db.collection("withdrawals").orderBy("createdAt","desc").onSnapshot(s=>{
+  if(!firstW){s.docs.forEach(d=>{let w=d.data();if(w.status==="Pending"&&!prevW[d.id])adminAlert("💳 "+(w.name||"")+" "+w.loginId+" withdraw "+w.amount+" RWF")})}
+  firstW=false;prevW={};s.docs.forEach(d=>prevW[d.id]=true);
   el("adminWithdrawals").innerHTML=s.docs.map(d=>{let w=d.data();return `<div class="item"><p>${w.name||""} ${w.loginId}<br>${w.amount} RWF via ${w.method} to ${w.to}<br>Fee: ${w.fee} RWF, receive ${w.amount-w.fee} | ${w.status}</p>
   ${w.status==="Pending"?`<div class="row"><button onclick="adminPay('${d.id}')">Send Money / Mark Paid</button><button class="dark" onclick="adminRejectW('${d.id}')">Reject+Refund</button></div>`:""}</div>`}).join("")||"No withdrawals."});
  db.collection("users").onSnapshot(s=>{s.docs.forEach(d=>{let u=d.data(),c=s.docs.filter(x=>{let y=x.data();return y.referredBy===u.loginId||y.referredBy===d.id}).length;if((u.refCount||0)!==c)d.ref.update({refCount:c})});el("adminUsers").innerHTML=s.docs.map(d=>{let u=d.data();return `<div class="item">${u.name||"-"} ${u.loginId} | ${u.balance||0} RWF | Rej ${u.rejections||0} | Ref ${u.refEarned||0} RWF | By ${u.referredBy||"-"}</div>`}).join("")});
