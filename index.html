@@ -149,7 +149,7 @@ function renderTask(){clearInterval(timer);let btn=el("mainTaskBtn");
 async function mainTask(){try{
  if(!myData)return msg("Wait, loading your account...");
  if(!myReq){await db.collection("users").doc(me.uid).update({adminMessage:""});
-  await db.collection("requests").doc(me.uid).set({uid:me.uid,name:myData.name,loginId:myData.loginId,status:"waiting",link:"",deadline:0,opened:false,rejections:myData.rejections||0,createdAt:Date.now()});
+  await db.collection("requests").doc(me.uid).set({uid:me.uid,name:myData.name||myData.loginId,loginId:myData.loginId,status:"waiting",link:"",deadline:0,opened:false,rejections:myData.rejections||0,createdAt:Date.now()});
   addHist(me.uid,"Requested Saba link - Pending");msg("Request sent. Waiting for link.");return}
  if(myReq.status==="waiting")return msg("Waiting for link. Admin has not sent yet.");
  if(myReq.status==="sent"&&!myReq.opened){
@@ -164,7 +164,7 @@ async function withdraw(){try{let to=el("withdrawTo").value.trim(),amount=Number
  if(!to)return msg("Enter phone number or USDT BEP20 address.");if(amount<200)return msg("Minimum withdrawal is 200 RWF.");
  if(amount>myData.balance)return msg("Not enough balance.");
  await db.collection("users").doc(me.uid).update({balance:myData.balance-amount});
- await db.collection("withdrawals").add({uid:me.uid,name:myData.name,loginId:myData.loginId,method,to,amount,fee:method==="USDT BEP20"?0:settings.fee,status:"Pending",createdAt:Date.now()});
+ await db.collection("withdrawals").add({uid:me.uid,name:myData.name||myData.loginId,loginId:myData.loginId,method,to,amount,fee:method==="USDT BEP20"?0:settings.fee,status:"Pending",createdAt:Date.now()});
  addHist(me.uid,`Withdrawal requested ${amount} RWF via ${method} - Pending`);msg("Withdrawal requested. Admin will send the money.")}catch(e){msg(e.message)}}
 function copyRef(){el("refLink").select();navigator.clipboard.writeText(el("refLink").value);msg("Referral link copied.")}
 function loadAdmin(){
@@ -185,7 +185,7 @@ async function adminApprove(uid){try{const r=db.collection("users").doc(uid),d=(
  await r.update({balance:(d.balance||0)+amt,totalEarned:(d.totalEarned||0)+amt,adminMessage:"Approved. You earned "+amt+" RWF."});
  await addHist(uid,`Approved +${amt} RWF`);
  if(d.referredBy){let q=await db.collection("users").where("loginId","==",d.referredBy).get();if(!q.empty&&q.docs[0].id!==uid){let rr=q.docs[0].ref,rd=q.docs[0].data();
-  if(rd){let bonus=Math.round(amt*settings.refPct/100);await rr.update({balance:(rd.balance||0)+bonus,refEarned:(rd.refEarned||0)+bonus});addHist(q.docs[0].id,`Referral earning +${bonus} RWF from ${d.loginId}`)}}
+  if(rd){let bonus=Math.round(amt*settings.refPct/100);await rr.update({balance:(rd.balance||0)+bonus,refEarned:(rd.refEarned||0)+bonus});addHist(q.docs[0].id,`Referral earning +${bonus} RWF from ${d.loginId}`)}}}
  await db.collection("requests").doc(uid).delete();msg("Approved.")}catch(e){msg(e.message)}}
 async function adminReject(uid){try{let reason=prompt("Write message to this user. Why did you reject?","Link not completed, try again");if(reason===null)return;
  const r=db.collection("users").doc(uid),d=(await r.get()).data();
@@ -201,4 +201,5 @@ async function savePrice(){try{let p=Number(el("adminPrice").value);if(p<=0)retu
  await db.collection("settings").doc("app").set({price:p,refPct:Number(el("adminRef").value)||20,fee:Number(el("adminFee").value)||0});
  msg("Settings saved: "+p+" RWF")}catch(e){msg(e.message)}}
 setMethod("MTN");
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)location.reload()});
 </script></body></html>
