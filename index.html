@@ -105,9 +105,8 @@ function msg(t){el("msg").textContent=t;el("taskStatus").textContent=t;alert(t)}
 function validUser(type,v){return type==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v):/^07[2389][0-9]{7}$/.test(normalizePhone(v))}
 function showAuth(w){el("signupBox").classList.toggle("hidden",w!=="signup");el("loginBox").classList.toggle("hidden",w!=="login");el("tabSignup").classList.toggle("selected",w==="signup");el("tabLogin").classList.toggle("selected",w==="login")}
 function showPage(n){if(n==="admin"&&!isAdmin())return msg("Admin only.");document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));el("page-"+n).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===n));window.scrollTo(0,0)}
-function notifyAdmin(title,body){fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",headers:{"Title":title,"Priority":"urgent","Tags":"rotating_light"},body:body}).catch(()=>{})}
-async function enableAlerts(){if(navigator.vibrate)navigator.vibrate([400,150,400]);
- notifyAdmin("EarnRW Test","Vibration alerts working");msg("Test sent. Check ntfy notification.")}
+function notifyAdmin(title,body){fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",mode:"no-cors",body:title+" - "+body}).catch(()=>{})}
+async function enableAlerts(){notifyAdmin("EarnRW Test","Vibration alerts working");msg("Test sent. Check ntfy app message.")}
 function adminAlert(t){el("msg").textContent=t;if(navigator.vibrate)navigator.vibrate([500,150,500,150,800])}
 async function signup(){let name=el("signupName").value.trim(),type=el("signupType").value,v=el("signupValue").value.trim();
  if(name.length<2)return msg("Enter your name.");if(type==="phone")v=normalizePhone(v);
