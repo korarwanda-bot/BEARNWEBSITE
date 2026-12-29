@@ -177,7 +177,7 @@ function loadAdmin(){
  db.collection("withdrawals").orderBy("createdAt","desc").onSnapshot(s=>{
   el("adminWithdrawals").innerHTML=s.docs.map(d=>{let w=d.data();return `<div class="item"><p>${w.name||""} ${w.loginId}<br>${w.amount} RWF via ${w.method} to ${w.to}<br>Fee: ${w.fee} RWF, receive ${w.amount-w.fee} | ${w.status}</p>
   ${w.status==="Pending"?`<div class="row"><button onclick="adminPay('${d.id}')">Send Money / Mark Paid</button><button class="dark" onclick="adminRejectW('${d.id}')">Reject+Refund</button></div>`:""}</div>`}).join("")||"No withdrawals."});
- db.collection("users").onSnapshot(s=>{el("adminUsers").innerHTML=s.docs.map(d=>{let u=d.data();return `<div class="item">${u.name} ${u.loginId} | ${u.balance} RWF | Rej ${u.rejections||0} | Ref ${u.refEarned||0} RWF</div>`}).join("")});
+  db.collection("users").onSnapshot(s=>{el("refCount").textContent=s.docs.filter(d=>{let u=d.data();return u.referredBy===myData.loginId||u.referredBy===me.uid}).length;el("adminUsers").innerHTML=s.docs.map(d=>{let u=d.data();return `<div class="item">${u.name} ${u.loginId} | ${u.balance} RWF | Rej ${u.rejections||0} | Ref ${u.refEarned||0} RWF | By ${u.referredBy||"-"}</div>`}).join("")});
 }
 async function adminSendLink(uid){try{let link=prompt("Paste link for this user only:");if(!link)return;
  if(!link.startsWith("http"))link="https://"+link;
