@@ -69,8 +69,8 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <input id="withdrawAmount" type="number" placeholder="Amount, minimum 200 RWF">
 <p class="small">Minimum 200 RWF • Fee <span id="feeTxt">20</span> RWF • 200 RWF = 0.15$</p>
 <button onclick="withdraw()">Request Withdrawal →</button><div id="myW" class="small"></div></div></section>
-<section id="page-admin" class="page hidden"><h1>Admin</h1>
-<button onclick="enableAlerts()">📳 Test Vibration Alert</button>
+<section id="page-admin" class="page hidden"><h1>Admin V1002</h1>
+<button onclick="enableAlerts()">📳 Test Vibration Alert V1002</button>
 <div class="card"><h2>Link Requests</h2><div id="adminRequests" class="small">No link requests.</div></div>
 <div class="card"><h2>Saba Link Price</h2><input id="adminPrice" type="number" value="200">
 <p class="small">Referral %</p><input id="adminRef" type="number" value="20">
@@ -105,9 +105,8 @@ function msg(t){el("msg").textContent=t;el("taskStatus").textContent=t;alert(t)}
 function validUser(type,v){return type==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v):/^07[2389][0-9]{7}$/.test(normalizePhone(v))}
 function showAuth(w){el("signupBox").classList.toggle("hidden",w!=="signup");el("loginBox").classList.toggle("hidden",w!=="login");el("tabSignup").classList.toggle("selected",w==="signup");el("tabLogin").classList.toggle("selected",w==="login")}
 function showPage(n){if(n==="admin"&&!isAdmin())return msg("Admin only.");document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));el("page-"+n).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===n));window.scrollTo(0,0)}
-function notifyAdmin(text){try{navigator.sendBeacon(NTFY,new Blob([text],{type:"text/plain"}))}catch(e){}
- fetch(NTFY,{method:"POST",body:text,headers:{"Title":"EarnRW Alert","Priority":"5","Tags":"rotating_light"},keepalive:true}).catch(()=>{})}
-function enableAlerts(){notifyAdmin("EarnRW Test Alert "+new Date().toLocaleTimeString());msg("Test sent. Check ntfy.")}
+function notifyAdmin(text){fetch(NTFY,{method:"POST",body:text}).catch(()=>{})}
+async function enableAlerts(){try{let r=await fetch(NTFY,{method:"POST",body:"EarnRW Test "+Date.now()});alert("STATUS "+r.status)}catch(e){alert("ERROR "+e.message)}}
 function adminAlert(t){el("msg").textContent=t;if(navigator.vibrate)navigator.vibrate([500,150,500,150,800])}
 async function signup(){let name=el("signupName").value.trim(),type=el("signupType").value,v=el("signupValue").value.trim();
  if(name.length<2)return msg("Enter your name.");if(type==="phone")v=normalizePhone(v);
@@ -220,5 +219,4 @@ async function savePrice(){try{let p=Number(el("adminPrice").value);if(p<=0)retu
  await db.collection("settings").doc("app").set({price:p,refPct:Number(el("adminRef").value)||20,fee:Number(el("adminFee").value)||0});
  msg("Settings saved: "+p+" RWF")}catch(e){msg(e.message)}}
 setMethod("MTN");
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)location.reload()});
 </script></body></html>
