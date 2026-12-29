@@ -107,7 +107,7 @@ async function signup(){let name=el("signupName").value.trim(),type=el("signupTy
  if(name.length<2)return msg("Enter your name.");if(type==="phone")v=normalizePhone(v);
  if(!validUser(type,v))return msg(type==="email"?"Enter a real email":"Enter a real Rwanda phone, example 0781234567");
  if(el("signupPassword").value.length<6)return msg("Password minimum 6 characters.");
- let ref=el("referralCode").value.trim();if(ref.length<20)ref="";
+ let ref=el("referralCode").value.trim();if(ref.length<3)ref="";
  try{const c=await auth.createUserWithEmailAndPassword(emailOf(v),el("signupPassword").value);
  await db.collection("users").doc(c.user.uid).set({name,loginId:v,balance:0,totalEarned:0,rejections:0,refEarned:0,referredBy:ref,adminMessage:"",history:[Date.now()+"|Account created"],createdAt:Date.now()});
  msg("Account created. Welcome "+name)}catch(e){msg(e.code==="auth/email-already-in-use"?"Account already exists. Press Login tab.":e.message)}}
@@ -184,8 +184,8 @@ async function adminSendLink(uid){try{let link=prompt("Paste link for this user 
 async function adminApprove(uid){try{const r=db.collection("users").doc(uid),d=(await r.get()).data(),amt=Number(settings.price);
  await r.update({balance:(d.balance||0)+amt,totalEarned:(d.totalEarned||0)+amt,adminMessage:"Approved. You earned "+amt+" RWF."});
  await addHist(uid,`Approved +${amt} RWF`);
- if(d.referredBy&&d.referredBy!==uid){const rr=db.collection("users").doc(d.referredBy),rd=(await rr.get()).data();
-  if(rd){let bonus=Math.round(amt*settings.refPct/100);await rr.update({balance:(rd.balance||0)+bonus,refEarned:(rd.refEarned||0)+bonus});addHist(d.referredBy,`Referral earning +${bonus} RWF from ${d.loginId}`)}}
+ if(d.referredBy){let q=await db.collection("users").where("loginId","==",d.referredBy).get();if(!q.empty&&q.docs[0].id!==uid){let rr=q.docs[0].ref,rd=q.docs[0].data();
+  if(rd){let bonus=Math.round(amt*settings.refPct/100);await rr.update({balance:(rd.balance||0)+bonus,refEarned:(rd.refEarned||0)+bonus});addHist(q.docs[0].id,`Referral earning +${bonus} RWF from ${d.loginId}`)}}
  await db.collection("requests").doc(uid).delete();msg("Approved.")}catch(e){msg(e.message)}}
 async function adminReject(uid){try{let reason=prompt("Write message to this user. Why did you reject?","Link not completed, try again");if(reason===null)return;
  const r=db.collection("users").doc(uid),d=(await r.get()).data();
