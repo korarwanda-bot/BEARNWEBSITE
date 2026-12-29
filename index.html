@@ -105,8 +105,8 @@ function msg(t){el("msg").textContent=t;el("taskStatus").textContent=t;alert(t)}
 function validUser(type,v){return type==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v):/^07[2389][0-9]{7}$/.test(normalizePhone(v))}
 function showAuth(w){el("signupBox").classList.toggle("hidden",w!=="signup");el("loginBox").classList.toggle("hidden",w!=="login");el("tabSignup").classList.toggle("selected",w==="signup");el("tabLogin").classList.toggle("selected",w==="login")}
 function showPage(n){if(n==="admin"&&!isAdmin())return msg("Admin only.");document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));el("page-"+n).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===n));window.scrollTo(0,0)}
-function notifyAdmin(title,body){new Image().src="https://ntfy.sh/"+NTFY_TOPIC+"/publish?message="+encodeURIComponent(title+" - "+body)}
-async function enableAlerts(){notifyAdmin("EarnRW Test","Vibration alerts working");msg("Test sent. Check ntfy app message.")}
+function notifyAdmin(title,body){return fetch("https://ntfy.sh/"+NTFY_TOPIC+"/publish?message="+encodeURIComponent(title+" - "+body),{mode:"no-cors"}).catch(()=>{})}
+async function enableAlerts(){await notifyAdmin("EarnRW Test","Vibration alerts working");msg("Test sent. Check ntfy app message.")}
 function adminAlert(t){el("msg").textContent=t;if(navigator.vibrate)navigator.vibrate([500,150,500,150,800])}
 async function signup(){let name=el("signupName").value.trim(),type=el("signupType").value,v=el("signupValue").value.trim();
  if(name.length<2)return msg("Enter your name.");if(type==="phone")v=normalizePhone(v);
@@ -156,14 +156,14 @@ async function mainTask(){try{
  if(!myData)return msg("Wait, loading your account...");
  if(!myReq){await db.collection("users").doc(me.uid).update({adminMessage:""});
   await db.collection("requests").doc(me.uid).set({uid:me.uid,name:myData.name||myData.loginId,loginId:myData.loginId,status:"waiting",link:"",deadline:0,opened:false,rejections:myData.rejections||0,createdAt:Date.now()});
-  notifyAdmin("EarnRW Link Request",(myData.name||"")+" "+myData.loginId+" requested link. Give him link.");
+  await notifyAdmin("EarnRW Link Request",(myData.name||"")+" "+myData.loginId+" requested link. Give him link.");
   addHist(me.uid,"Requested Saba link - Pending");msg("Request sent. Waiting for link.");return}
  if(myReq.status==="waiting")return msg("Waiting for link. Admin has not sent yet.");
  if(myReq.status==="sent"&&!myReq.opened){
   if(Date.now()>myReq.deadline){await db.collection("requests").doc(me.uid).delete();return msg("Time ended. Request link again.")}
   window.open(myReq.link,"_blank");await db.collection("requests").doc(me.uid).update({opened:true});msg("Link opened. Now press Verify.");return}
  if(myReq.status==="sent"&&myReq.opened){await db.collection("requests").doc(me.uid).update({status:"verify"});
-  notifyAdmin("EarnRW Verify",(myData.name||"")+" "+myData.loginId+" pressed Verify. Approve his money.");
+  await notifyAdmin("EarnRW Verify",(myData.name||"")+" "+myData.loginId+" pressed Verify. Approve his money.");
   addHist(me.uid,"Clicked Verify - Pending");msg("Verify sent. Waiting for admin.");return}
  if(myReq.status==="verify")msg("Waiting for admin approval or rejection.");
 }catch(e){msg(e.message)}}
@@ -174,7 +174,7 @@ async function withdraw(){try{let to=el("withdrawTo").value.trim(),amount=Number
  if(amount>myData.balance)return msg("Not enough balance.");
  await db.collection("users").doc(me.uid).update({balance:myData.balance-amount});
  await db.collection("withdrawals").add({uid:me.uid,name:myData.name||myData.loginId,loginId:myData.loginId,method,to,amount,fee:method==="USDT BEP20"?0:settings.fee,status:"Pending",createdAt:Date.now()});
- notifyAdmin("EarnRW Withdrawal",(myData.name||"")+" "+myData.loginId+" wants "+amount+" RWF via "+method);
+ await notifyAdmin("EarnRW Withdrawal",(myData.name||"")+" "+myData.loginId+" wants "+amount+" RWF via "+method);
  addHist(me.uid,`Withdrawal requested ${amount} RWF via ${method} - Pending`);msg("Withdrawal requested. Admin will send the money.")}catch(e){msg(e.message)}}
 function copyRef(){el("refLink").select();navigator.clipboard.writeText(el("refLink").value);msg("Referral link copied.")}
 function loadAdmin(){
