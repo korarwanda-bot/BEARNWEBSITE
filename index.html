@@ -28,6 +28,10 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 .tabs{display:flex;gap:8px}.tabs button{background:#171717;color:#aaa;border:1px solid #444}
 .tabs button.selected{color:#f5c542;border-color:#f5c542}.item{border-bottom:1px solid #333;padding:10px 0}
 .timeLeft{color:#f5c542;font-weight:900;font-size:16px}
+.howToBtn{background:#1d1d1d;color:#f5c542;border:1px solid #c99a2e}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px}
+.modalBox{max-width:480px;width:100%;max-height:92vh;overflow:auto;background:#121212;border:1px solid #c99a2e;border-radius:20px;padding:14px}
+.modalBox img{width:100%;border-radius:14px;display:block}
 </style></head><body>
 <div class="wrap">
 <div class="top"><div class="logo">🔗 Earn<span>RW</span></div><div class="pill">RWF • MTN • AIRTEL • USDT</div></div>
@@ -58,7 +62,9 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <section id="page-task" class="page hidden"><h1>Saba Link</h1>
 <div class="gold"><h2>Only One Task • <span class="priceText">200</span> RWF</h2><p class="small">QUEUE: <b id="queueText">No active request</b></p><p class="small">Rejected many times = last in queue.</p><p id="taskStatus" class="small"></p><div id="taskAdminMsg"></div>
 <button id="mainTaskBtn" onclick="mainTask()">🔗 Request Link</button>
-<button id="cancelBtn" class="cancel hidden" onclick="cancelRequest()">✕ Cancel Request</button></div></section>
+<button id="cancelBtn" class="cancel hidden" onclick="cancelRequest()">✕ Cancel Request</button></div>
+<button id="howToBtn" class="howToBtn hidden" onclick="openHowTo()">🖼️ Reba Uko Bikorwa</button>
+</section>
 <section id="page-referral" class="page hidden"><h1>Referral</h1>
 <div class="gold"><h2>Invite Friends • Earn <span id="refPct">20</span>%</h2><input id="refLink" readonly><button onclick="copyRef()">Copy</button></div>
 <div class="card"><h2><span id="refCount">0</span> Referrals</h2><p class="small">People who joined with your link.</p></div>
@@ -70,9 +76,13 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <input id="withdrawAmount" type="number" placeholder="Amount, minimum 200 RWF">
 <p class="small">Minimum 200 RWF • Fee <span id="feeTxt">20</span> RWF • 200 RWF = 0.15$</p>
 <button onclick="withdraw()">Request Withdrawal →</button><div id="myW" class="small"></div></div></section>
-<section id="page-admin" class="page hidden"><h1>Admin V1009</h1>
+<section id="page-admin" class="page hidden"><h1>Admin V1010</h1>
 <button onclick="enableAlerts()">🔔 Enable Alert</button>
 <div class="card"><h2>Link Requests</h2><div id="adminRequests" class="small">Loading requests...</div></div>
+<div class="card"><h2>Uko Bikorwa Photo</h2>
+<input id="adminHowToImg" type="file" accept="image/*">
+<button onclick="saveHowToImg()">Save Photo</button>
+<button class="dark" onclick="removeHowToImg()">Remove Photo</button></div>
 <div class="card"><h2>Saba Link Price</h2><input id="adminPrice" type="number" value="200">
 <p class="small">Referral %</p><input id="adminRef" type="number" value="20">
 <p class="small">Withdraw fee RWF</p><input id="adminFee" type="number" value="20">
@@ -81,6 +91,12 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <div class="card"><h2>All Users</h2><div id="adminUsers" class="small"></div></div></section>
 <a class="whatsapp" href="https://wa.me/250735966886" target="_blank"><div class="waIcon">WA</div><div><b>WhatsApp Support</b> <span class="small">0735966886</span></div><div class="pill">Chat</div></a>
 <button class="dark" onclick="logout()">Logout</button>
+</div></div>
+<div id="howToModal" class="modal hidden" onclick="closeHowTo()">
+<div class="modalBox" onclick="event.stopPropagation()">
+<h2>🖼️ Uko Bikorwa</h2>
+<img id="howToImg">
+<button onclick="closeHowTo()">Funga</button>
 </div></div>
 <nav id="bottomNav" class="nav hidden">
 <button data-page="home" class="active" onclick="showPage('home')">⌂<br>Home</button>
@@ -95,7 +111,7 @@ h1{font-size:24px;margin:4px 0}h2{margin:2px 0 6px;font-size:19px}
 <script>
 firebase.initializeApp({apiKey:"AIzaSyDd4qBsrhWNn0GtVUFfa1mV98lEfV2o3vc",authDomain:"earnrw-4579a.firebaseapp.com",projectId:"earnrw-4579a",storageBucket:"earnrw-4579a.firebasestorage.app",messagingSenderId:"662691577313",appId:"1:662691577313:web:d0606eea56e154b481e6a0"});
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN_NUMBER="0735966886";
-let me=null,myData=null,myReq=null,settings={price:200,refPct:20,fee:20},method="MTN",timer=null,adminTimer=null,adminReqList=[],adminLoaded=false,started=false,startedUid=null,prevReq={},firstReq=true,audioCtx=null;
+let me=null,myData=null,myReq=null,settings={price:200,refPct:20,fee:20,howToImage:""},method="MTN",timer=null,adminTimer=null,adminReqList=[],adminLoaded=false,started=false,startedUid=null,prevReq={},firstReq=true,audioCtx=null,howToImgData="";
 const el=id=>document.getElementById(id);
 const refParam=new URLSearchParams(location.search).get("ref");if(refParam)el("referralCode").value=refParam;
 function normalizePhone(v){v=String(v||"").replace(/[\s-]/g,"");if(v.startsWith("+250"))v="0"+v.slice(4);if(v.startsWith("250")&&v.length===12)v="0"+v.slice(3);return v}
@@ -110,6 +126,8 @@ function beep(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkit
 function enableAlerts(){beep();if(navigator.vibrate)navigator.vibrate([300,100,300]);msg("Alert ON. Keep Admin open.")}
 function adminAlert(t){el("msg").textContent=t;beep();if(navigator.vibrate)navigator.vibrate([600,150,600,150,900]);setTimeout(()=>alert(t),100)}
 function fmtTime(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function openHowTo(){if(settings.howToImage)el("howToModal").classList.remove("hidden")}
+function closeHowTo(){el("howToModal").classList.add("hidden")}
 async function signup(){let name=el("signupName").value.trim(),type=el("signupType").value,v=el("signupValue").value.trim();
  if(name.length<2)return msg("Enter your name.");if(type==="phone")v=normalizePhone(v);
  if(!validUser(type,v))return msg(type==="email"?"Enter a real email":"Enter a real Rwanda phone, example 0781234567");
@@ -131,10 +149,13 @@ auth.onAuthStateChanged(async u=>{
  if(started)return;started=true;startedUid=u.uid;
  try{const ref=db.collection("users").doc(u.uid),snap=await ref.get();
  if(!snap.exists){let id=loginIdFromEmail(u.email);await ref.set({name:id,loginId:id,balance:0,totalEarned:0,rejections:0,refEarned:0,refCount:0,referredBy:"",adminMessage:"",history:[Date.now()+"|Account created"],createdAt:Date.now()})}}catch(e){msg(e.message)}
- db.collection("settings").doc("app").onSnapshot(s=>{if(s.exists)settings=s.data();
+ db.collection("settings").doc("app").onSnapshot(s=>{if(s.exists)settings=Object.assign(settings,s.data());
   document.querySelectorAll(".priceText").forEach(e=>e.textContent=settings.price);
   el("refPct").textContent=settings.refPct;el("feeTxt").textContent=settings.fee;
-  el("adminPrice").value=settings.price;el("adminRef").value=settings.refPct;el("adminFee").value=settings.fee});
+  el("adminPrice").value=settings.price;el("adminRef").value=settings.refPct;el("adminFee").value=settings.fee;
+  el("howToImg").src=settings.howToImage||"";
+  el("howToBtn").classList.toggle("hidden",!settings.howToImage);
+  if(!settings.howToImage)closeHowTo()});
  db.collection("users").doc(u.uid).onSnapshot(s=>{if(!s.exists)return;myData=s.data();renderUser();
   el("adminNav").classList.toggle("hidden",!isAdmin());if(isAdmin()&&!adminLoaded){adminLoaded=true;loadAdmin()}},e=>msg(e.message));
  db.collection("requests").doc(u.uid).onSnapshot(s=>{myReq=s.exists?s.data():null;renderTask()});
@@ -167,8 +188,7 @@ async function mainTask(){try{
  if(myReq.status==="waiting")return msg("Waiting for link. Admin has not sent yet.");
  if(myReq.status==="sent"&&!myReq.opened){
   if(Date.now()>myReq.deadline){await db.collection("requests").doc(me.uid).delete();return msg("Time ended. Request link again.")}
-  clearInterval(timer);
-  window.open(myReq.link,"_blank");
+  clearInterval(timer);window.open(myReq.link,"_blank");
   await db.collection("requests").doc(me.uid).update({opened:true,openedAt:Date.now()});
   msg("Link opened. Now press Verify.");return}
  if(myReq.status==="sent"&&myReq.opened){await db.collection("requests").doc(me.uid).update({status:"verify"});addHist(me.uid,"Clicked Verify - Pending");msg("Verify sent. Waiting for admin.");return}
@@ -204,6 +224,23 @@ function loadAdmin(){
  db.collection("users").onSnapshot(s=>{s.docs.forEach(d=>{let u=d.data(),c=s.docs.filter(x=>{let y=x.data();return y.referredBy===u.loginId||y.referredBy===d.id}).length;if((u.refCount||0)!==c)d.ref.update({refCount:c})});
   el("adminUsers").innerHTML=s.docs.map(d=>{let u=d.data();return `<div class="item">${u.name||"-"} ${u.loginId} | ${u.balance||0} RWF | Rejected ${u.rejections||0}x</div>`}).join("")});
 }
+el("adminHowToImg").addEventListener("change",e=>{
+ let file=e.target.files[0];if(!file)return;
+ let reader=new FileReader();
+ reader.onload=()=>{let img=new Image();
+  img.onload=()=>{let canvas=document.createElement("canvas");
+   let scale=Math.min(1,900/img.width);
+   canvas.width=img.width*scale;canvas.height=img.height*scale;
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   howToImgData=canvas.toDataURL("image/jpeg",0.75);
+   msg("Ifoto yahiswemo. Kanda Save Photo.")};
+  img.src=reader.result};
+ reader.readAsDataURL(file);
+});
+async function saveHowToImg(){if(!howToImgData)return msg("Banza uhitemo ifoto.");
+ try{await db.collection("settings").doc("app").set({howToImage:howToImgData},{merge:true});msg("Ifoto yabitswe")}catch(e){msg(e.message)}}
+async function removeHowToImg(){howToImgData="";el("adminHowToImg").value="";
+ try{await db.collection("settings").doc("app").set({howToImage:""},{merge:true});msg("Ifoto yakuweho")}catch(e){msg(e.message)}}
 async function adminSendLink(uid){let link=prompt("Shyiramo link yo kohereza:");if(!link)return;
  if(!link.startsWith("http"))link="https://"+link;
  try{await db.collection("requests").doc(uid).update({link:link,status:"sent",opened:false,openedAt:0,deadline:Date.now()+120000});
@@ -223,7 +260,7 @@ async function adminReject(uid){let m=prompt("Andika message yo kohereza user:",
  await uref.update({rejections:((u&&u.rejections)||0)+1,adminMessage:m});
  await addHist(uid,"Saba Link rejected: "+m);
  await db.collection("requests").doc(uid).delete();msg("Rejected")}catch(e){msg(e.message)}}
-async function savePrice(){try{await db.collection("settings").doc("app").set({price:Number(el("adminPrice").value)||200,refPct:Number(el("adminRef").value)||20,fee:Number(el("adminFee").value)||0});
+async function savePrice(){try{await db.collection("settings").doc("app").set({price:Number(el("adminPrice").value)||200,refPct:Number(el("adminRef").value)||20,fee:Number(el("adminFee").value)||0},{merge:true});
  msg("Settings saved")}catch(e){msg(e.message)}}
 async function adminPay(id){try{await db.collection("withdrawals").doc(id).update({status:"Paid"});msg("Marked Paid")}catch(e){msg(e.message)}}
 async function adminRejectW(id){try{const wref=db.collection("withdrawals").doc(id),w=(await wref.get()).data();if(!w||w.status!=="Pending")return;
